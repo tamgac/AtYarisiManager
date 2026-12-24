@@ -396,7 +396,7 @@ body.inGame #fotoCredit{display:none;}
     <span class="muted" id="raceMeta" style="color:#aab6cc"></span>
     <span>
       <button class="sec" id="btnView" onclick="toggleView()">3D’ye geç</button>
-      <select id="raceCam" aria-label="Kamera" onchange="if(R&&R.mode==='3d')update3D(0)"><option value="0">TV yayını</option><option value="1">Yan takip</option><option value="2">Jokey arkası</option><option value="3">Drone</option><option value="4">Ön takip</option><option value="6">Tribün</option></select>
+      <select id="raceCam" aria-label="Kamera" onchange="if(R&&R.mode==='3d')update3D(0)"><option value="6" selected>Tribün</option><option value="0">TV yayını</option><option value="1">Yan takip</option><option value="2">Jokey arkası</option><option value="3">Drone</option><option value="4">Ön takip</option></select>
       <select id="chooseHorse" aria-label="Takip edilecek at" onchange="if(R&&R.mode==='3d')update3D(0)"></select>
       <select id="raceSpeed"  aria-label="Koşu hızı"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
       <button class="sec" id="btnMute" onclick="toggleMute()" style="padding:3px 10px">🔊</button>
@@ -4378,6 +4378,7 @@ function previewCourse(){
 }
 
 function startView(){
+ raceUI('raceCam').value='6';
  R.course=raceCourse(R.race);R.tape=[];R.reviewToken=0;R.trackTime=0;
  raceUI('reviewRace').hidden=true;raceUI('returnResult').hidden=true;
  raceUI('liveOrder').style.display='flex';

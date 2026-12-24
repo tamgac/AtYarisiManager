@@ -337,7 +337,7 @@ button:active,.mi:active,.saveCard:active,summary:active{filter:brightness(.85)}
   <div id="saveList"></div>
   <button onclick="show('scrYear')" style="margin-top:18px;padding:12px 30px;font-size:14px">Yeni kariyer başlat</button>
   <button class="sec" onclick="openOnline()" style="margin-top:18px;margin-left:8px;padding:12px 30px;font-size:14px">Online lig</button>
-<dialog id="guide">
+<button class="sec" style="margin:12px 4px;padding:12px 22px;background:#f4ce70;color:#14232d" onclick="openGuide()">TAMGAÇ TV 4 • Hipodrom turu</button><dialog id="guide">
 <style>
 #guide{margin:auto;width:min(660px,94vw);border:1px solid #486378;padding:clamp(14px,3vw,26px);border-radius:16px;background:#102535;color:#edf5f2;text-align:left;box-shadow:0 24px 90px #0008;max-height:94dvh;overflow:auto}
 @media(max-height:660px){#guide{padding:12px;width:min(580px,95vw)}#guide canvas{width:75%;margin:6px auto}#guide h2{font-size:19px;padding:3px 0 7px}#guide p{font-size:11px}}
@@ -353,14 +353,19 @@ button:active,.mi:active,.saveCard:active,summary:active{filter:brightness(.85)}
 #guide canvas{background:#0a1e2a;border-radius:9px;margin:14px 0}
 </style>
 <button class="sec" style="float:right" aria-label="Kapat" onclick="raceUI('guide').close()">✕</button>
-<small>TAMGAÇ &nbsp; / &nbsp; VELİEFENDİ 3D</small><h2>Hipodrom turu</h2>
+<small>TAMGAÇ TV 4 &nbsp; / &nbsp; VELİEFENDİ 3D</small><h2>Yarış yayını</h2>
 <div class="tools" onchange="mapGuide()">
 <select id="gc" aria-label="Hipodrom"></select><select id="gs" aria-label="Pist"></select><select id="gd" aria-label="Mesafe"></select><select id="gw" aria-label="Hava"><option value="0">Güneşli</option><option value="1">Bulutlu</option><option value="2">Yağmurlu</option></select>
 </div>
-<canvas id="guideMap" width="1050" height="418"></canvas>
+<div class="grade"><span>GRAFİK</span><select aria-label="Grafik kalitesi" id="grade" onchange="persistTV()"><option value="auto">Otomatik</option><option value="0">Düşük</option><option value="1">Orta</option><option value="2">Yüksek</option><option value="3">Ultra</option></select><label><input id="autoShow" type="checkbox" checked onchange="persistTV()"> Otomatik özet</label></div><div class="studioSelect"><select id="demoCam" aria-label="Kamera"><option value="6">Tribün</option><option value="8">TV Yönetmeni</option></select><select id="raceLight" aria-label="Işık"><option value="0">Gündüz</option><option value="3">Gün batımı</option><option value="4">Gece</option></select></div><details style="margin:10px 0"><summary style="cursor:pointer;color:#8de5d9;font:600 13px Arial">Pist krokisi ve virajlar</summary><canvas id="guideMap" width="1050" height="418"></canvas>
 <div class="stat" id="stat"></div><p id="explain"></p>
-<p style="margin:9px 0 16px">Ölçek ve virajlar yaklaşık oyun değerleridir. Metreler finişe kalan mesafedir. Deneme mesafeleri resmî yarış programıyla sınırlı değildir. <a id="source" target="_blank" rel="noopener noreferrer">TJK pist krokisi ↗</a></p>
-<button onclick="previewCourse()" style="width:100%;background:#e9ca75;color:#102535;font-size:15px">▶ &nbsp; Deneme koşusunu izle</button>
+<p style="margin:9px 0 16px">Ölçek ve virajlar yaklaşık oyun değerleridir. Metreler finişe kalan mesafedir. Deneme mesafeleri resmî yarış programıyla sınırlı değildir. <a id="source" target="_blank" rel="noopener noreferrer">TJK pist krokisi ↗</a></p></details>
+<section style="border:1px solid #375467;border-radius:10px;padding:12px;margin:10px 0;background:#102a39">
+<label for="voicePick" style="font:bold 12px Arial;color:#ffda77;display:block;margin-bottom:7px">YARIŞ SPİKERİ</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><select id="voicePick" style="flex:1;min-width:145px"></select><select id="voiceHorse" aria-label="Ses örneği" style="flex:1;min-width:142px"><option value="">Giz ve Aladağlar</option></select>
+<button type="button" style="background:#195c59;color:white" onclick="broadcast.preview()">▶ Sesi dinle</button></div>
+<p id="voiceHint" aria-live="polite" style="margin-top:7px"></p></section>
+<button style="width:100%;background:#f6d581;color:#081e2d;margin-bottom:7px" onclick="festRace()">GAZİ KOŞUSU • 2400 m • Kurgulu yayın</button><button onclick="previewCourse()" style="width:100%;background:#1e605c;color:#fff;font-size:15px">▶ &nbsp; Deneme koşusunu izle</button>
 <button style="width:100%;margin-top:6px" onclick="previewCourse(true)">Fotofiniş denemesi · Kurgulu koşu</button>
 <p style="text-align:center;margin-top:8px">Kariyerin ve bakiyen değişmez.</p><p style="font-size:11px;text-align:center">3D at modeli · <a href="https://vinish.dev/free-3d-models/horses" target="_blank" rel="noopener">Race Horse / vinish.dev</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Geometri ve dokular sadeleştirildi, renkler ve yarış ekipmanı uyarlandı.</p>
 </dialog>
@@ -468,7 +473,7 @@ button:active,.mi:active,.saveCard:active,summary:active{filter:brightness(.85)}
     <span class="muted" id="raceMeta" style="color:#aab6cc"></span>
     <span>
       <button class="sec" id="btnView" onclick="toggleView()">3D’ye geç</button>
-      <select id="raceCam" aria-label="Kamera" onchange="if(R&&R.mode==='3d')update3D(0)"><option value="6" selected>Tribün</option><option value="0">TV yayını</option><option value="1">Yan takip</option><option value="2">Jokey arkası</option><option value="3">Drone</option><option value="4">Ön takip</option></select>
+      <select id="raceCam" aria-label="Kamera" onchange="if(R&&R.mode==='3d')update3D(0)"><option value="6" selected>Tribün</option><option value="8">TV Yönetmeni</option><option value="38">Yayın aracı</option><option value="39">Pist seviyesi</option><option value="0">TV yayını</option><option value="1">Yan takip</option><option value="2">Jokey arkası</option><option value="3">Drone</option><option value="4">Ön takip</option></select>
       <select id="chooseHorse" aria-label="Takip edilecek at" onchange="if(R&&R.mode==='3d')update3D(0)"></select>
       <select id="raceSpeed"  aria-label="Koşu hızı"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
       <button class="sec" id="booth" onclick="broadcast.toggle()">Spiker · TR</button>
@@ -477,6 +482,166 @@ button:active,.mi:active,.saveCard:active,summary:active{filter:brightness(.85)}
   </div>
   <div id="commentary">Atlar starta geliyor...</div>
   <div id="trackWrap" style="position:relative">
+<style>
+.station.racing:before{content:"";position:absolute;inset:0;backdrop-filter:blur(1.3px);mask-image:linear-gradient(90deg,#000,transparent 12%,transparent 88%,#000)}@media(prefers-reduced-motion:reduce){.station.racing:before{display:none}}#trackWrap{container-type:inline-size}
+#trackWrap .station{display:none;pointer-events:none;position:absolute;inset:0;z-index:3;color:#fff;text-align:left;font:700 clamp(10px,1.36cqw,17px)/1.1 Arial,sans-serif;font-variant-numeric:tabular-nums;--ink:#061925f2;--gold:#ffd16b;--mint:#80edd9}
+#trackWrap.onair:not(.lineReview) .station{display:block}
+#trackWrap.onair :is(#tvMark,#myRunner3d,#son200){display:none!important}
+#trackWrap.onair #hud3d{width:auto!important;min-width:0!important;top:3.1%!important;padding:.7em 1em!important;font-size:1.2cqw;border-radius:2px!important;background:#071d2af2!important}
+#trackWrap.onair #hudDist{font:italic 900 max(13px,2.2cqw) Arial!important}
+#trackWrap.onair #mapBox{border:1px solid #c1ede432;border-radius:4px}
+.station .bug{position:absolute;left:1.6%;top:3%;display:flex;height:2.2em;align-items:center;background:var(--ink);overflow:hidden;border-radius:3px}
+.station .bug b{font:italic 900 1.12em Arial;letter-spacing:-.045em;background:var(--mint);color:#041e28;padding:0 .65em;line-height:2.1}
+.station .bug i{padding:0 .76em;font:900 .77em Arial;letter-spacing:.08em;color:#fff}
+.station .bug i:before{content:'';display:inline-block;width:.74em;height:.74em;background:#ff5245;border-radius:100%;margin-right:.45em}
+.station #tvWatch{padding:0 .8em;letter-spacing:.04em;border-left:1px solid #ffffff55}
+.station .databar{position:absolute;left:1.6%;top:calc(3% + 2.45em);display:flex;gap:1px}
+.station .databar span{padding:.5em .8em;background:#071d2ad9;font-size:.86em}
+.station #tvSplit{color:var(--gold)}
+.station #tvSplit:empty{display:none}
+.station #tvRank{position:absolute;bottom:3%;left:1.6%;display:flex;gap:.23em;width:78%;font-size:.9em}
+.station .bib{background:var(--ink);display:grid;grid-template-columns:2.5em 1fr;grid-template-rows:1.65em 1.42em;min-width:0;width:25%;overflow:hidden;border-radius:3px;box-shadow:0 2px 3px #071d2a44}
+.station .bib b{grid-row:1/3;font:900 italic 1.6em Arial;display:grid;place-items:center}
+.station .bib span,.station .bib small{padding:0 .58em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center}
+.station .bib small{color:#aed6de;font:700 .82em Arial}
+.station .bib:first-child small{color:var(--mint)}
+.station .bib.own{box-shadow:inset 0 -2px var(--gold)}
+.station #tvTitle{position:absolute;bottom:5%;left:2%;background:linear-gradient(103deg,#051624fa,#112f42ed);padding:1em 3em 1em 1.25em;max-width:76%;border-left:.35em solid var(--gold);border-radius:3px;box-shadow:0 5px 18px #0003}
+.station #tvTitle strong{font:italic 900 2.08em/1.22 Arial;display:block;letter-spacing:-.035em}
+.station #tvTitle span{color:var(--gold);font-size:.86em;letter-spacing:.11em}
+.station #tvTitle em{display:block;color:#d4eff2;font:600 .94em Arial;margin-top:.35em}
+.station.champ{--mint:#ffcf68;--ink:#141729f5}
+.station.champ #tvTitle{background:linear-gradient(111deg,#0c1627,#312337ec)}
+#trackWrap.onair .station [hidden]{display:none!important}
+#trackWrap.lineReview #noseTag{display:block}
+#noseTag{position:absolute;display:none;right:2%;bottom:4%;font:bold max(10px,1.32cqw) Arial;padding:.58em .8em;color:#fff;background:#091d2eef;border-left:3px solid #ffd475;z-index:5}
+#trackWrap.onair #preOdds{z-index:9}
+#guide .studioSelect{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#guide .studioSelect select{flex:1;min-width:120px}
+#guide{overflow:auto;max-height:94dvh}
+@container(max-width:580px){.station #tvRank{display:grid;grid-template-columns:1fr 1fr;width:66%;gap:2px}.station .bib{width:100%;grid-template-columns:2.1em 1fr auto;grid-template-rows:2em;font-size:9px}.station .bib b{font-size:1.26em}.station .bib small{font-size:8px;padding:0 .38em}.station .bib span{padding:0 .35em}.station #tvTitle{font-size:9px;padding:.6em .95em}.station #tvTitle strong{font-size:1.58em}.station .bug{font-size:9px}}
+</style>
+<style>#trackWrap.onair #banner3d{display:none!important}
+#tvWide{display:none;position:absolute;top:3%;left:50%;transform:translateX(-50%);z-index:8;color:#f1fffe;background:#051927d9;border:1px solid #ffffff40;border-radius:9px;font:700 13px Arial;min-width:46px;min-height:44px;touch-action:manipulation}
+#trackWrap.wide.onair{position:fixed!important;inset:0;z-index:90;display:grid;place-items:center;width:100%;height:100dvh;border:0;margin:0;background:#030b10;border-radius:0;padding:0}
+#trackWrap.wide #track3d{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+#trackWrap.wide #tvWide{display:block;padding:6px 12px}
+body:has(#trackWrap.wide){overflow:hidden}
+#guide summary{padding:7px 0}
+@media(pointer:coarse),(max-width:720px),(max-height:500px){
+ #guide select,#guide button,#scrRace button,#scrRace select{min-height:44px;touch-action:manipulation}
+ #guide select{min-width:0}
+ #guide .tools{display:grid;grid-template-columns:1.2fr 1fr}
+ #guide .tools select{width:100%}
+ #guide button[aria-label="Kapat"]{min-width:44px}
+ #guide section button{flex-grow:1}
+ #guide summary{padding:12px 0}
+ #scrRace #btnBack{bottom:max(8px,env(safe-area-inset-bottom))}
+ #scrRace #liveOrder{overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;scrollbar-width:thin;gap:7px;min-height:76px}
+ #liveOrder .pb{min-width:55px;margin:0}
+ #liveOrder .pb small{font-size:10px}
+ #liveOrder .pb .no{width:32px;height:32px}
+ #trackWrap.onair #tvWide{display:block}
+ #trackWrap.wide .station{left:env(safe-area-inset-left);right:env(safe-area-inset-right)}
+ #trackWrap.wide #mapBox,#trackWrap.wide #hud3d{right:max(1.6%,env(safe-area-inset-right))!important}
+ #trackWrap.wide .station #tvRank{bottom:max(3%,env(safe-area-inset-bottom))}
+ #trackWrap.wide .station #tvRank{width:79%}
+ #trackWrap.onair .station:before{display:none}
+}
+@media(max-width:600px){
+ #scrRace .raceHead>span:last-child{display:grid;grid-template-columns:1fr 1.45fr 1.54fr;width:100%;gap:5px}
+ #scrRace .raceHead :is(select,button.sec){width:100%;min-width:0;max-width:none!important;font-size:12px;padding:5px 3px}
+ #scrRace #booth{grid-column:2}
+ #scrRace #btnMute{grid-column:3}
+ #scrRace .raceHead h2{font-size:18px;line-height:1.21}
+ #scrRace #raceMeta{font-size:11px}
+ #scrRace #commentary{font:600 13px/1.3 Arial;padding:8px 10px;min-height:51px;margin:6px 0}
+ #scrRace #trackWrap:not(.wide){margin:5px -5px 8px;border-radius:7px}
+ #scrRace #trackWrap.onair:not(.wide) #track3d{aspect-ratio:1.26}
+ #trackWrap:not(.wide) #tvWide{left:60%;font-size:18px;padding:0}
+ #trackWrap.onair #hud3d{font-size:11px;transform:scale(.93);max-width:27%;padding:.48em!important}
+ #trackWrap.onair #raceStage{font-size:8px;letter-spacing:.4px}
+ #scrRace #preOdds{inset:2%!important;padding:10px!important;overscroll-behavior:contain}
+ #scrRace #preOdds h3{font-size:14px}
+ #scrRace #preOdds td,#scrRace #preOdds th{padding:5px;font-size:11px}
+ #guide{padding:13px}
+ #guide section>div{display:grid!important;grid-template-columns:1fr 1fr}
+ #guide section>div select{width:100%;min-width:0!important}
+ #guide section button{grid-column:span 2}
+ #guide .studioSelect select{min-width:0}
+ #guide h2{font-size:22px}
+ #guide select{font-size:13px}
+ #guide p{font-size:12px}
+ #guide button{font-size:13px}
+}
+@container(max-width:580px){
+ .station #tvRank{width:74%;gap:2px}
+ .station .bib{grid-template-columns:2.45em minmax(0,1fr);grid-template-rows:1.55em 1.4em;font-size:clamp(9px,2.7cqw,12px)}
+ .station .bib small{font-size:.88em}
+ .station .bib span{font-size:.96em}
+ .station .databar{font-size:10px}
+ #trackWrap.onair #mapBox{width:21%}
+ .station #tvTitle{max-width:73%}
+ .station #tvTitle strong{font-size:1.42em}
+}
+@container(max-width:350px){.station .bug{font-size:8px}.station #tvWatch{padding:0 .4em}.station .databar{font-size:9px}}
+@media(max-width:720px),(pointer:coarse){
+ #liveOrder .pb{flex:0 0 72px;max-width:72px}
+ #liveOrder .pb small{max-width:71px}
+ #trackWrap.onair #hudDist{white-space:nowrap}
+ #tvWide svg{display:block;margin:auto}
+ #scrRace #tvWide{font-size:12px}
+}
+@media(max-width:365px){
+ #scrRace .raceHead :is(select,button.sec){font-size:11px;padding:3px 1px}
+ #scrRace .raceHead>span:last-child{grid-template-columns:1fr 1.55fr 1.55fr;gap:3px}
+ #trackWrap.onair #hudDist{font-size:11px!important}
+ #trackWrap.onair #raceStage{font-size:7px}
+ #trackWrap.onair #hud3d{max-width:30%;padding:.34em!important}
+}
+@media(orientation:portrait){
+ #trackWrap.wide.onair{background:linear-gradient(#11283a,#06111c)}
+ #trackWrap.wide .station{inset:0}
+ #trackWrap.wide #tvWide{left:60%;top:15%}
+}
+</style><button id="tvWide" aria-label="Ekranı kapla" type="button">⛶</button><style>
+#guide .grade{display:flex;align-items:center;gap:8px;margin:8px 0;color:#ffdc85;font:bold 12px Arial}
+#guide .grade select{flex:1;min-width:0}
+#guide .grade label{color:#c8dce5;display:flex;align-items:center;gap:6px}
+#highlights{position:absolute;bottom:4%;left:2%;z-index:8;background:#061927f5;color:#fff;border-left:4px solid #fbd47a;max-width:74%;padding:.7em 1.1em;font:700 clamp(11px,1.6cqw,20px) Arial;pointer-events:none}
+#highlights b{display:block;font-size:.76em;color:#ffd883;letter-spacing:.1em;margin-bottom:.42em}
+#highlights small{display:block;font-size:.8em;margin-top:.28em;color:#c4e3ea}
+#skipShow{position:absolute;top:24%;right:1.6%;z-index:12;background:#0b2338e6;color:white;border:1px solid #ffffff44;border-radius:6px;font:700 12px Arial;padding:9px;min-height:40px}
+#trackWrap.featureCut :is(#tvRank,#tvTitle,#focus3d,#mapBox,#hud3d,.databar,#myRunner3d,#flash3d){display:none!important}
+#trackWrap.featureCut #tvWatch{display:none}
+#trackWrap .trophy{position:absolute;inset:0;pointer-events:none;z-index:7;background:linear-gradient(90deg,#031424ff 0%,#081528da 42%,#091a3022);display:flex;align-items:center;padding:6%;gap:4%;font:700 clamp(10px,1.7cqw,21px) Arial;color:white;text-align:left}
+.trophy svg{width:19%;filter:drop-shadow(0 0 24px #ffc8565a);animation:raiseCup 1.3s ease-out both}
+@keyframes raiseCup{from{transform:translateY(35%);opacity:.1}}
+.trophy strong{display:block;font-size:2.1em;line-height:1.1;margin:.28em 0;overflow-wrap:anywhere}
+.trophy span{font-size:.85em;letter-spacing:.13em;color:#ffdd8d}
+.trophy div{max-width:69%;line-height:1.6}
+#trackWrap:has(.trophy:not([hidden])) #skipShow{top:auto;bottom:4%}
+#trackWrap:has(.trophy:not([hidden])) .station{display:none!important}
+#trackWrap .trophy[hidden],#highlights[hidden],#skipShow[hidden],#tvRecap[hidden]{display:none!important}
+#tvRecap{background:#194554;color:#fff;padding:10px 16px}
+@media(max-width:600px){#guide .grade{font-size:11px}.trophy strong{font-size:1.65em}#skipShow{font-size:11px;top:19%}#scrRace #tvRecap{margin-bottom:4px}}
+</style>
+<div id="highlights" hidden><b></b><div></div><small></small></div>
+<button id="skipShow" hidden onclick="endShow()">Sonuçlar</button>
+<div class="trophy" hidden id="cupScene">
+<svg viewBox="0 0 145 166"><defs><linearGradient id="gCup"><stop stop-color="#a5610d"/><stop offset=".25" stop-color="#fff7bd"/><stop offset=".45" stop-color="#d69a33"/><stop offset=".72" stop-color="#fff2a6"/><stop offset="1" stop-color="#aa6a14"/></linearGradient></defs>
+<path d="M38 25H9Q8 76 55 83M108 25H136Q137 76 90 83" fill="none" stroke="url(#gCup)" stroke-width="8"/>
+<path fill="url(#gCup)" d="M25 15H120Q114 82 80 91L80 114L104 128H40L65 114V91Q31 82 25 15M23 8H122V16H23Z"/>
+<path fill="#172438" stroke="#f9da87" d="M36 130H109L116 156H29Z"/><path fill="#fff2b1" d="M45 137H100V149H45Z"/>
+<path fill="#a76611" d="M72 32l5 12h13l-10 8 4 13-12-8-11 8 4-13-11-8h13Z"/></svg>
+<div><span id="awardLabel"></span><strong id="awardName"></strong><div id="awardText" style="max-width:100%;white-space:pre-line"></div></div></div>
+<section class="station" id="station">
+<div class="bug"><b>TAMGAÇ TV</b><i id="tvLive">CANLI</i><span id="tvWatch"></span></div>
+<div class="databar"><span id="tvSpeed"></span><span id="tvSplit"></span></div>
+<div id="tvRank"></div>
+<div id="tvTitle"><span id="tvCourse"></span><strong id="tvRace"></strong><em id="tvDetail"></em></div>
+</section>
+<div id="noseTag"></div>
 <div id="lensOverlay"><strong id="lensText"></strong><div></div><small>FİNİŞ</small></div>
 <div id="tvMark">VELİEFENDİ <b>3D</b></div>
     <canvas id="track" width="1060" height="460"></canvas>
@@ -496,7 +661,7 @@ button:active,.mi:active,.saveCard:active,summary:active{filter:brightness(.85)}
   <div id="liveOrder"></div>
   <div id="raceResult"></div>
   <div style="text-align:center;margin:14px 0">
-    <button hidden id="lineButton" onclick="watchLine()">Çizgi kamerası</button> <button hidden id="reviewRace" onclick="reviewStretch()">↺ Finişi izle</button> <button hidden id="returnResult" onclick="returnResult()">Resmî sonuç</button> <button id="btnBack" style="display:none" onclick="backFromRace()">◂ Devam Et</button>
+    <button hidden id="tvRecap" onclick="playShow()">Yarış özeti</button> <button hidden id="lineButton" onclick="watchLine()">Çizgi kamerası</button> <button hidden id="reviewRace" onclick="reviewStretch()">↺ Finişi izle</button> <button hidden id="returnResult" onclick="returnResult()">Resmî sonuç</button> <button id="btnBack" style="display:none" onclick="backFromRace()">◂ Devam Et</button>
   </div>
 </div>
 
@@ -7859,7 +8024,7 @@ function runRace(rid){
   document.getElementById("btnBack").style.display="none";
   const cv=document.getElementById("track");
   cv.height=170+runners.length*40;
-  const fav=odds[0];
+  const fav=odds[0];R.favourite=fav?.h;R.runners.forEach(u=>u.odds=odds.find(v=>v.h===u.h)?.gny);
   setComment("Deklare ve ganyanlar ekranda — atlar start makinesine yerleşiyor... 🏇");
   startView();
   /* YARIŞ ÖNCESİ: ganyan & AGF tablosu ekranda birkaç saniye kalır, sonra start */
@@ -7887,15 +8052,206 @@ function runRace(rid){
         R.phase="run";R.going=true;R.last=undefined;requestAnimationFrame(raceFrame);
       }
     },850);
-  },3200);
+  },R.tv.feature&&R.mode==="3d"?R.tv.open-3300:3200);
 }
 /* görünüm geçişi: YARIŞ ORTASINDA ANINDA çalışır */
 /* Race-owned renderer. No simulation or payout writes. */
 const raceUI=id=>document.getElementById(id);
+const pocketTV=matchMedia('(orientation:landscape) and (max-height:540px) and (max-width:1190px)');
+function tvScreen(full){
+ const wrap=raceUI('trackWrap'),btn=raceUI('tvWide');
+ full=!!(full&&R&&R.mode==='3d');
+ wrap.classList.toggle('wide',full);btn.setAttribute('aria-pressed',String(full));
+ btn.setAttribute('aria-label',full?'Yayın kontrollerini göster':'Ekranı kapla');
+ btn.innerHTML=full?'Kontroller':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>';
+ if(R?.mode==='3d'&&R.T){R.T.fit();if(R.finished)update3D(0)}
+}
+function screenChanged(){
+ if(!R||R.mode!=='3d'||!R.T)return;
+ if(R.lastWide!==pocketTV.matches){
+   R.lastWide=pocketTV.matches;tvScreen(R.lastWide&&!R.finished)
+ }else{R.T.fit();if(R.finished||R.phase==='pre')update3D(0)}
+}
+let fitDelay;
+window.addEventListener('resize',()=>{clearTimeout(fitDelay);fitDelay=setTimeout(screenChanged,100)});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&raceUI('trackWrap').classList.contains('wide'))tvScreen(false)});
+raceUI('tvWide').onclick=()=>tvScreen(!raceUI('trackWrap').classList.contains('wide'));
+function tvClock(s){
+ return Math.floor(s/60)+'.'+String(Math.floor(s%60)).padStart(2,'0')+','+String(Math.floor(s*100)%100).padStart(2,'0');
+}
+const smallRig=()=>matchMedia('(pointer:coarse),(max-width:740px)').matches;
+const tvPrefs=()=> 'tamgac.tv4.'+(smallRig()?'mobile':'desktop');
+function getGrade(){
+ let g=raceUI('grade').value;
+ return g==='auto'?(smallRig()?1:2):Number(g)
+}
+function persistTV(){try{localStorage.setItem(tvPrefs(),JSON.stringify([raceUI('grade').value,raceUI('autoShow').checked]))}catch{}}
+try{const [g,a]=JSON.parse(localStorage.getItem(tvPrefs()));if(['auto','0','1','2','3'].includes(g))raceUI('grade').value=g;raceUI('autoShow').checked=!!a}catch{}
+function cutCard(a,b,c){
+ const box=raceUI('highlights');box.hidden=!a;
+ raceUI('trackWrap').classList.toggle('featureCut',!!a||!raceUI('cupScene').hidden);
+ if(a)[a,b,c].forEach((v,i)=>{if(box.children[i].textContent!==v)box.children[i].textContent=v})
+}
+function wipeShow(){
+ for(const id of ['skipShow','cupScene','tvRecap'])raceUI(id).hidden=true;
+ cutCard()
+}
+function contender(r){
+ if(r.phase!=='pre'||!r.intro)return -1;
+ const f=r.tv.feature,t=r.intro;
+ if(t<(f?.14:.55)||t>=(f?.83:.8))return -1;
+ const order=r.tv.parade;
+ return order[Math.min(order.length-1,Math.floor((t-(f?.14:.55))/(f?.69:.25)*order.length))]
+}
+function clipLog(r,xs){
+ const a=r.tv,t=r.trackTime;
+ if(!a||a.finish||a.lastLog!=null&&t-a.lastLog<.065&&!r.order.length)return;
+ a.lastLog=t;
+ const i=xs.indexOf(Math.max(...xs));
+ if(a.first==null)a.first=i;
+ if(i!==a.leader){
+   if(a.leader!=null&&t>1&&xs[i]<.955)a.pass=t;
+   a.leader=i;a.held=t
+ }
+ a.film.push({xs:xs.slice(),t,paths:r.runners.map(u=>u.path||0)});
+}
+function endShow(){
+ if(!R)return;
+ const r=R;r.reviewToken++;r.review=null;r.recap=null;clearLens();wipeShow();broadcast.stop();
+ raceUI('lineButton').hidden=r.tape.length<2;raceUI('reviewRace').hidden=r.tape.length<2;raceUI('tvRecap').hidden=!r.T||!r.finished||r.tv.film.length<2;
+ if(r.board){const b=r.board;r.board=null;b()}
+ if(r.T&&r.finished){returnResult();tvScreen(false)}
+}
+function playShow(){
+ const r=R;if(!r?.T||!r.finished||r.tv.film.length<2)return;
+ clearLens();r.review=null;
+ const a=r.tv,win=r.order[0],horse=HORSES[win.h],j=JOCKEYS[win.j]?.[0]||'',stable=win.stable||(win.mine&&!r.demo?G?.stable:horse[5]),last=win.lineAt;
+ const claim=++r.reviewToken;
+ const footage=a.film,center=Math.max(0,Math.min(last-1.1,a.pass||last*.54));
+ const list=[[0,1.55,32,'START'],[Math.max(0,center-1.05),2.1,38,a.pass?'LİDER DEĞİŞİMİ':'KARŞI DÜZLÜK'],[Math.max(0,last-1.25),3.2,39,'PİST KAMERASI'],[Math.max(0,last-.47),1.85,5,'FİNİŞ']];
+ const len=list.reduce((n,q)=>n+q[1],0);
+ const begin=performance.now();
+ for(const id of ['preOdds','banner3d','liveOrder'])raceUI(id).style.display='none';
+ for(const id of ['lineButton','reviewRace','tvRecap','returnResult'])raceUI(id).hidden=true;
+ raceUI('skipShow').hidden=false;
+ raceUI('commentary').textContent='Yarış özeti • '+r.race.name;
+ broadcast.summary();
+ function frame(now){
+   if(R!==r||r.reviewToken!==claim)return;if(!r.T){if(r.board){const f=r.board;r.board=null;f()}return}
+   let t=(now-begin)/1000;
+   if(t>=len){
+     if(t>len+(a.feature?5:3.9)){endShow();return}
+     if(!raceUI('cupScene').hidden){requestAnimationFrame(frame);return}
+     r.recap=37;r.review=tapeFrame({tape:footage},last);
+     update3D(0);raceUI('cupScene').hidden=false;cutCard();
+     raceUI('awardLabel').textContent=a.feature?'GAZİ KOŞUSU  /  KUPA TÖRENİ':'KOŞUNUN GALİBİ';
+     raceUI('awardName').textContent=horse[0];
+     raceUI('awardText').textContent=[j,stable?'Eküri • '+stable:'',horse[7]?'Babası • '+horse[7]:'',tvClock(a.finish)+'  /  '+r.race.dist+' m'].filter(Boolean).join('\n');
+     broadcast.podium(r);
+     requestAnimationFrame(frame);return
+   }
+   for(const [start,dur,mode,label] of list){
+    if(t>=dur){t-=dur;continue}
+    const at=Math.min(last,start+t*(mode===39?.35:mode===5?.26:1));
+    r.recap=mode;r.review=tapeFrame({tape:footage},at);
+    update3D(.016);
+    cutCard('ÖZET   /   '+label,mode===39?'Ağır çekim':tvClock(at*a.seconds),r.race.name);
+    break
+   }
+   requestAnimationFrame(frame)
+ }
+ frame(begin)
+}
+
+function tvState(r){
+ wipeShow();
+ const feature=/GAZİ KOŞUSU/.test((r.race.name||'').toLocaleUpperCase('tr-TR'))||r.demo&&r.showcase;
+ const prime=!!(feature||r.race.named);
+ const t=r.race.dist;
+ // Broadcast seconds are derived from the accelerated race clock, never wall time.
+ r.tv={feature,prime,film:[],grade:getGrade(),seconds:r.demo?7.3:8.1,clock:0,samples:r.runners.map(()=>[0,0]),prev:0,prevTime:0,speed:0,finish:0,walk:prime?10.5:8.6};
+ r.tv.fav=r.demo?r.runners.find(u=>u.mine)?.h:r.favourite;
+ const fav=r.runners.findIndex(u=>u.h===r.tv.fav);
+ r.tv.parade=feature?r.runners.map((_,i)=>i):[Math.max(0,fav)];
+ r.tv.open=feature?Math.max(12400,r.runners.length*1420):r.demo?6100:6500;
+ raceUI('station').classList.toggle('champ',prime);
+ raceUI('tvRank').replaceChildren();raceUI('tvSplit').textContent='';
+ raceUI('trackWrap').classList.toggle('onair',r.mode==='3d');
+ r.tv.rows=r.runners.slice(0,4).map(()=>{
+  const a=document.createElement('div');a.className='bib';a.innerHTML='<b></b><span></span><small></small>';
+  raceUI('tvRank').append(a);return a
+ });
+}
+function logTime(r,xs){
+ const tv=r.tv;if(!tv||tv.finish)return;
+ const d=r.race.dist,t=r.trackTime,dist=Math.max(...xs)*d;
+ const span=t-tv.prevTime;
+ if(span>0)tv.speed+=((dist-tv.prev)*3.6/(tv.seconds*span)-tv.speed)*(tv.prevTime?1-Math.exp(-span*5):1);
+ r.runners.forEach((u,i)=>{
+   const b=tv.samples[i],a=u.beforeX||0;
+   for(let k=0;k<2;k++){
+    const mark=1-(k?400:800)/d;
+    if(!b[k]&&a<=mark&&xs[i]>=mark)b[k]=(tv.prevTime+span*(mark-a)/Math.max(1e-9,xs[i]-a))*tv.seconds
+   }
+ });
+ tv.prevTime=t;tv.prev=dist;
+ if(r.order.length){
+   const first=r.order[0];tv.finish=first.lineAt*tv.seconds;
+   tv.sections=tv.samples[r.runners.indexOf(first)].map(x=>tv.finish-x);
+ }
+}
+function paintTV(xs,ids,elapsed,rem,active){
+ const r=R,tv=r.tv,$=raceUI,rr=r.runners,d=r.race.dist;
+ if(!tv)return;
+ const live=$('tvLive'),pre=r.phase==='pre',rep=!!(r.lens||r.review),after=!!r.finished&&!rep,win=after?r.order[0]:null;
+ const horse=u=>HORSES[u.h][0],time=elapsed*tv.seconds;
+ const put=(el,x)=>{if(el.textContent!==x)el.textContent=x};
+ if(r.lens){put($('noseTag'),r.lineClock<1.65&&!r.review?'ÇİZGİ KAMERASI':'Burun farkı  ≈ '+Math.max(1,Math.round(r.margin*d*r.course.scale*100))+' cm');return}
+ raceUI('station').classList.toggle('racing',!pre&&!rep&&!after&&rem>90&&tv.speed>40);put(live,rep?'TEKRAR':after?'SONUÇ':pre?'START':r.closeLine?'FOTO':'CANLI');
+ put($('tvWatch'),tvClock(Math.min(time,tv.finish||Infinity)));
+ put($('tvSpeed'),pre?TRACKS[r.race.track].split(' (')[0]:after?'FİNİŞ':rep?'⅓ ×':Math.max(0,Math.round(tv.speed))+' km/sa');
+ const idx=after?r.runners.indexOf(win):ids[0],b=tv.samples[idx],k=rem<=400?1:0;
+ put($('tvSplit'),after&&tv.sections?'Son 800   '+tvClock(tv.sections[0])+'   /   400   '+tvClock(tv.sections[1]):!rep&&!pre&&rem<=800&&d>=800?(k?'400':'800')+' m   '+tvClock(Math.max(0,(tv.finish||time)-b[k])):'');
+ const title=$('tvTitle'),show=pre||after;
+ title.hidden=!show;$('tvRank').hidden=show||!!(r.closeLine&&!rep);
+ if(show){
+   put($('tvCourse'),(tv.feature?'GAZİ  •  ':tv.prime?'GRUP  •  ':'')+TRACKS[r.race.track].toLocaleUpperCase('tr-TR'));
+   put($('tvRace'),after?(win.lane+1)+'   '+horse(win):r.race.name);
+   put($('tvDetail'),after?((tv.prime?'Zafer selamı   /   ':'Kazanan   /   ')+(JOCKEYS[win.j]?.[0]||'')+'   •   '+tvClock(tv.finish)):d+' m   /   '+r.race.srf+'   /   '+rr.length+' safkan');
+ }else if(!tv.last||Math.abs(elapsed-tv.last)>.095||rep){
+  tv.last=elapsed;
+  tv.rows.forEach((row,i)=>{
+    const u=rr[ids[i]],c=CLOTH[u.lane%CLOTH.length],gap=(xs[ids[0]]-xs[ids[i]])*d*r.course.scale/2.4;
+    const [bib,nm,diff]=row.children;
+    if(row.dataset.id!=u.lane){row.dataset.id=u.lane;row.classList.toggle('own',!!u.mine);bib.style.cssText='color:'+c[1]+';background:'+c[0];put(bib,''+(u.lane+1));put(nm,horse(u))}
+    put(diff,i?gap<.08?'Burun':gap<.25?'Baş':gap<.42?'Boyun':gap.toFixed(1).replace('.',',')+' boy':'LİDER')
+  })
+ }
+}
+function opening(r){
+ const start=performance.now(),duration=r.tv.open;
+ let last=0;
+ function frame(now){
+  if(R!==r||r.phase!=='pre')return;
+  if(!r.demo&&r.mode==="3d"&&now-start>(r.tv.feature?1100:3450))raceUI("preOdds").style.display="none";
+  r.intro=Math.min(1,(now-start)/duration);
+  if(r.mode==='3d'&&r.T){
+   if(now-last>33){update3D(.033);last=now}
+   if(r.tv.feature&&r.intro>1-2850/r.tv.open&&!r.gateCue){r.gateCue=true;broadcast.gateCue()}
+   if(!r.introduced&&now-start<1800&&broadcast.ready()){r.introduced=true;broadcast.intro(r)}
+  }
+  requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+}
+function festRace(){
+ raceUI('gc').value='0';raceUI('gd').value='2400';mapGuide();raceUI('gs').value='Çim';
+ raceUI('demoCam').value='8';previewCourse(true,true)
+}
 function paintView(){
   const active=R.mode==='3d';
-  raceUI('booth').hidden=!active;
-  if(!active){broadcast.stop();clearLens()}
+  raceUI('trackWrap').classList.toggle('onair',active);raceUI('booth').hidden=!active;
+  if(!active){wipeShow();tvScreen(false);broadcast.stop();clearLens()}
   raceUI('tvMark').hidden=!active;raceUI('track3d').style.display=active?'block':'none';
   raceUI('track').style.display=active?'none':'block';
   raceUI('hud3d').style.display=active?'block':'none';
@@ -7917,7 +8273,7 @@ function useView(active){
     try{
       if(R.T&&!R.T.pro&&window.racingStock)teardown3D();
       if(!R.T)init3D();
-      R.mode='3d';paintView();update3D(0);
+      R.mode='3d';paintView();R.lastWide=pocketTV.matches;tvScreen(R.lastWide);update3D(0);
     }catch(err){failView(err);return}
   }else{paintView();drawRace()}
 }
@@ -8099,7 +8455,7 @@ function lineDecisions(now){
    const other=Math.max(...R.runners.filter(h=>h!==winner).map(h=>h.lineAt!=null?1+(t-h.lineAt)*h.lineSpeed/R.race.dist:h.beforeX+(h.x-h.beforeX)*Math.min(1,Math.max(0,(t-R.trackTime)/(R.frameDt||.01)))));
    R.margin=Math.max(.000001,1-other);
    R.closeLine=R.mode==='3d'&&R.margin*R.race.dist<4.8;
-   if(R.closeLine){raceUI('liveOrder').style.visibility='hidden';broadcast.stop();broadcast.call('Foto finiş! Kararı varış hakemleri verecek.',1.1,true)}
+   if(R.closeLine){raceUI('liveOrder').style.visibility='hidden';broadcast.finishCall('Fotoya birlikte girdiler! Karar hakemlerin.',R.tv.feature?'v13':15)}
  }
  if(R.order.length>=2)R.slow=1;
 }
@@ -8142,16 +8498,17 @@ function watchLine(){
  tick(start)
 }
 function completeBroadcast(){
- clearLens();R.runout=0;finishRace();
+ clearLens();R.runout=0;finishRace();if(R.mode==='3d')R.confT=Math.max(R.confT,R.tv.walk+1);
  if(R.mode==='3d'){
   broadcast.victory();
-  raceUI('lineButton').hidden=R.tape.length<2;
+  raceUI('lineButton').hidden=true;
  }
 }
 
 function recordStretch(dt){
  R.trackTime=(R.trackTime||0)+dt;
  if(R.order.length)packStep(0,broadcastPositions(R.trackTime));
+ if(R.tv&&!R.tv.finish){const xs=broadcastPositions(R.trackTime);clipLog(R,xs);logTime(R,xs)}
  if(R.tapeClosed||Math.max(...R.runners.map(u=>u.x))<1-225/R.race.dist)return;
  const xs=broadcastPositions(R.trackTime);
  R.tape.push({xs,t:R.trackTime,paths:R.runners.map(u=>u.path||0)});
@@ -8160,7 +8517,7 @@ function recordStretch(dt){
 function reviewStretch(){
  const race=R;if(!race||!race.T||!race.finished||race.tape.length<2)return;
  clearLens();
- const tape=race.tape,first=tape[0].t,last=tape[tape.length-1].t;
+ broadcast.replay();const tape=race.tape,first=tape[0].t,last=tape[tape.length-1].t;
  const token=++race.reviewToken;
  raceUI('preOdds').style.display='none';
  raceUI('banner3d').style.display='none';
@@ -8193,7 +8550,7 @@ function openGuide(){
   TRACKS.forEach((name,i)=>c.add(new Option(name,i)));
   for(let n=800;n<=2800;n+=100)d.add(new Option(n+' m',n));d.value='1400';
  }
- mapGuide();raceUI('guide').showModal();
+ mapGuide();raceUI('guide').showModal();window.loadRaceMedia?.();broadcast.reset()
 }
 function mapGuide(){
  const $=raceUI,id=+$('gc').value,s=$('gs'),dist=+$('gd').value;
@@ -8229,24 +8586,25 @@ function mapGuide(){
  const dates=['1212','0613','1119','0120','0625','1202','1125','0604','1201','0620'];
  $('source').href='https://medya-cdn.tjk.org/resmiprogram/2026/2026'+dates[id]+'-resmi-program-'+encodeURIComponent(['İstanbul','Ankara','İzmir','Adana','Bursa','Şanlıurfa','Elazığ','Kocaeli','Antalya','Diyarbakır'][id])+'.pdf';
 }
-function previewCourse(duel=false){
+function previewCourse(duel=false,showcase=false){
  const $=raceUI; $('guide').close();
  const race={name:'Deneme koşusu',track:+$('gc').value,dist:+$('gd').value,srf:$('gs').value};
  const mine=HORSES.findIndex(h=>h[0]==='ALADAĞLAR');
  const runners=Array.from({length:9},(_,lane)=>({h:lane===7&&mine>=0?mine:lane===mine?12:lane,j:lane,lane,mine:lane===7,perf:lane===7?90:74+lane%4*3,sta:1,style:lane===7?.94:(lane%5)*.21,fat:0,turnAdj:0,tSpd:1,tSeg:0,x:0,done:false,color:lane===7?'#0d2855':SILKS[lane],color2:lane===7?'#ffcd18':'#f8f8ef'}));
- R={demo:true,duel,sky:+$('gw').value,replay:true,race,runners,order:[],mode:'2d',phase:'pre',going:false,conf:[],slow:1,photo:false,flash:0,dust:[],confT:0,bob:0,cam:0,lastC:0,worldLen:2000};
+ if(showcase)race.name='GAZİ KOŞUSU';
+ R={demo:true,duel,showcase,sky:+$('gw').value,replay:true,race,runners,order:[],mode:'2d',phase:'pre',going:false,conf:[],slow:1,photo:false,flash:0,dust:[],confT:0,bob:0,cam:0,lastC:0,worldLen:2000};
  show('scrRace');window.scrollTo(0,0);$('preOdds').style.display='none';$('btnBack').style.display='none';$('raceResult').innerHTML='';
  $('raceTitle').textContent=TRACKS[race.track];$('raceMeta').textContent=(duel?'Kurgulu fotofiniş · ':'Deneme koşusu · ')+race.dist+' m · '+$('gs').selectedOptions[0].text+' · '+$('gw').selectedOptions[0].text;
  setComment('Start hazırlığı • 8 numara senin atın.');startView();
  const raceRef=R;
  try{if(!MUTE){sfx.ctx??=new AudioContext();sfx.ctx.resume()}}catch{}
- setTimeout(()=>{if(R!==raceRef)return;sfx('bell');R.phase='run';R.going=true;setComment('Start verildi ve koşu başladı!');requestAnimationFrame(raceFrame)},1200);
+ setTimeout(()=>{if(R!==raceRef)return;sfx('bell');R.phase='run';R.going=true;setComment('Start verildi ve koşu başladı!');requestAnimationFrame(t=>raceFrame(t,raceRef))},R.mode==="3d"?R.tv.open+100:1200);
 }
 
 function startView(){
  clearLens();broadcast.reset();raceUI('lineButton').hidden=true;
  R.tapeClosed=false;R.callStage=0;R.runout=0;
- raceUI('raceCam').value='6';
+ raceUI('raceCam').value=R.demo?raceUI('demoCam').value:'6';tvState(R);
  R.course=raceCourse(R.race);R.tape=[];R.reviewToken=0;R.trackTime=0;
  raceUI('reviewRace').hidden=true;raceUI('returnResult').hidden=true;
  raceUI('liveOrder').style.display='flex';
@@ -8258,7 +8616,7 @@ function startView(){
 
   raceUI('raceSpeed').value='1';raceUI('raceSpeed').disabled=false;raceUI('btnView').disabled=false;
   raceUI('liveOrder').innerHTML='';
-  useView(R.demo||G.view3d!==false);
+  useView(R.demo||G.view3d!==false);if(R.demo||!R.replay)opening(R);
 }
 function toggleView(){
   if(!R||R.finished)return;
@@ -8275,36 +8633,108 @@ const broadcast=(()=>{
  let enabled=true,voice=null,synth=null,spoken=null,loop=[],buffer=null,decoding=false;
  try{synth=window.speechSynthesis;enabled=localStorage.getItem('aty.voice')!=='off'}catch{}
  let pack=null,playing=null,loading=false;
- const calls=['Start verildi ve koşu başladı!','Son altı yüz metre!','Safkanlar son düzlüğe çıktı!','İki safkan başa baş!','Foto finiş! Kararı varış hakemleri verecek.','Son iki yüz metre!','Ve koşu sona erdi!'];
- const cuts=[[.12,2.84],[3.99,5.65],[6.86,9.44],[10.5,12.58],[13.93,18],[19.13,20.94],[22.15,24.35]];
- calls.push(...["Toplu bir çıkış oldu.","Startta kalan safkan var.","Lider değişti!","Öndeki safkan farkı açıyor.","Fark kapanıyor!","Gerilerden güçlü bir atak geliyor!","Son sekiz yüz metre!","Son viraj dönülüyor!","Düzlükte mücadele hızlandı!","Üç safkan yan yana!","Burun buruna geliyorlar!","Lider direniyor!","Rahat bir galibiyet!","Ve finiş çizgisi geçildi!"]);
- cuts.push(...[[25.0, 27.3697], [27.3697, 29.7391], [29.7391, 32.1077], [32.1077, 34.4805], [34.4805, 36.8573], [36.8573, 39.1924], [39.1924, 41.5645], [41.5645, 43.9161], [43.9161, 46.2885], [46.2885, 48.6333], [48.6333, 50.9781], [50.9781, 53.3365], [53.3365, 55.6808], [55.6808, 58.0483]]);
+ const lines=["Start verildi ve koşu başladı!","Toplu bir çıkış oldu.","Sekiz numaralı Aladağlar önde.","Altı numaralı Giz öne geçti!","Giz liderliğini sürdürüyor.","Aladağlar liderliği aldı!","Son sekiz yüz metre.","Son altı yüz metre!","Son viraj dönülüyor.","Safkanlar son düzlüğe çıktı!","Giz geliyor!","Aladağlar geliyor!","Son iki yüz!","Giz ve Aladağlar başa baş!","İki safkan burun buruna!","Foto finiş! Kararı hakemler verecek.","Aladağlar kazandı!","Giz kazandı!","Ve koşu sona erdi."];
+ const [vText,jNames]=[["Veliefendi’de Gazi Koşusu heyecanı.","İki bin dört yüz metre, çim pist.","Safkanlar start makinesindeki yerlerini aldılar.","Start verildi ve koşu başladı!","Aladağlar ilk metrelerde öne çıktı.","Giz hemen arkasında, ikinci sırada.","Şimdi Giz liderliği alıyor!","Aladağlar yeniden öne geçti!","Son viraj dönülüyor, tempo arttı!","Giz düzlüğe önde çıktı!","Aladağlar farkı kapatıyor!","Son iki yüz, Giz direniyor!","Giz ve Aladağlar başa baş!","Fotoya birlikte girdiler! Karar hakemlerin.","Gazi Koşusu’nu Aladağlar kazandı!","Jokeyi Müslüm Çelik ile birlikte.","Mücadele son adımlara kadar sürdü.","Şimdi yarışın önemli anları.","Kazanan safkanın jokeyi","Son düzlükte rakiplerine fark attı.","Son metrelerde liderliği aldı.","Liderliğini finişe kadar korudu.","Kupa törenine geçiyoruz.","Son yüz! İki safkan burun buruna!","İşte son düzlüğün ağır çekimi.","Son metrelerde müthiş bir çekişme!","Gazi Koşusu için geri sayım başladı.","Giz ve Aladağlar ön grupta.","İlk sıralarda mücadele devam ediyor.","Gazi Koşusu’nda zafer Giz’in!"],["HALİS KARATAŞ","SELİM KAYA","GÖKHAN KOCAKAYA","AHMET ÇELİK","ÖZCAN YILDIRIM","MEHMET KAYA","VEDAT ABİŞ","MÜSLÜM ÇELİK","AKIN SÖZEN","MUSTAFA ÇİÇEK","FERİT YARDIMCI","AYHAN KURŞUN","NEVZAT AVCİ","HIŞMAN ÇİZİK","NECMİ ALTIN","MUHAMMED MİR BİLGİN","İSA AKYAVUZ","MEHMET SALİH ÇELİK","MEHMET AKYAVUZ","ERTUĞRUL CANKILIÇ","ALİ YILDIZ","ERCAN ÇANKAYA","ERAY ÇİZİK","ÖMER FARUK ÖZEN","ALİ MEHDİ ALTIN","BEKİR MERT MIRIK","SALİH ÇELİK","ONUR YILDIZ","AZİZ AKDEMİR","YİĞİTCAN GÖKÇE","EMİRHAN DEMİR","YUSUF EMRE ŞEN","KADİR AKSOY","BATUHAN KILIÇ","NURETTİN ŞEN","GÖKHAN GÖKÇE","SADETTİN BOYRAZ","GÜRKAN HÜSNÜ OKER","ÖMER KAYA","KADİR TOKAÇOĞLU","FUAT ÇAKAR","İBRAHİM HALİL KETME","BARIŞ KURDU","SİNAN ÖZEN","YALÇIN AKAĞAÇ","GÖKHAN YILDIZ","ALİ ALPAGUT","ERHAN YAVUZ","MURAT GÜNDÜZELİ","YEMEN TUNÇ","ETEM METİN","ARSLAN BİRDAL","DENİZ YILDIZ","ÇETİN OK","HÜSEYİN KATI","ERHAN SİNCAN","AHMET ÖZÇELİK"]];
+ const cuts={"0":[0.0,2.04283],"1":[2.10533,4.08029],"3":[4.14279,6.16375],"4":[6.22625,8.22096],"5":[8.28346,10.27662],"6":[10.33912,12.33321],"7":[12.39571,14.32917],"8":[14.39167,16.39883],"9":[16.46133,18.41463],"10":[18.47713,20.41962],"11":[20.48212,22.47863],"12":[22.54113,24.4655],"13":[24.528,26.57908],"14":[26.64158,28.61463],"15":[28.67713,30.96317],"16":[31.02567,33.06654],"17":[33.12904,35.08283],"18":[35.14533,37.053],"n0":[37.1155,37.94567],"n1":[38.00817,39.01017],"n2":[39.07267,40.12058],"n3":[40.18308,41.08863],"n4":[41.15113,42.17213],"n5":[42.23463,43.37958],"n6":[43.44208,44.43654],"n7":[44.49904,45.524],"n8":[45.5865,46.59287],"n9":[46.65537,47.70317],"n10":[47.76567,48.82263],"n11":[48.88513,49.79688],"n12":[49.85938,50.90233],"n13":[50.96483,51.96292],"n14":[52.02542,53.05796],"n15":[53.12046,54.258],"n16":[54.3205,55.38496],"n17":[55.44746,56.54575],"n18":[56.60825,57.71012],"n19":[57.77262,58.77496],"n20":[58.83746,59.87196],"n21":[59.93446,60.93171],"n22":[60.99421,62.06675],"n23":[62.12925,63.12779],"n24":[63.19029,64.27046],"n25":[64.33296,65.33246],"n26":[65.39496,66.38892],"n27":[66.45142,67.54696],"n28":[67.60946,68.63096],"n29":[68.69346,69.70737],"n30":[69.76987,70.82992],"n31":[70.89242,71.95046],"n32":[72.01296,72.89763],"n33":[72.96013,73.99096],"n34":[74.05346,75.07704],"n35":[75.13954,76.02292],"n36":[76.08542,77.11733],"n37":[77.17983,78.17279],"n38":[78.23529,79.21571],"n39":[79.27821,80.18204],"n40":[80.24454,81.28338],"n41":[81.34588,82.44717],"n42":[82.50967,83.55558],"n43":[83.61808,84.76492],"n44":[84.82742,85.69988],"n45":[85.76238,86.81808],"n46":[86.88058,87.86487],"n47":[87.92737,88.98879],"n48":[89.05129,89.96533],"n49":[90.02783,90.8095],"n50":[90.872,91.81896],"n51":[91.88146,92.91275],"n52":[92.97525,93.95212],"n53":[94.01462,95.04829],"n54":[95.11079,96.33187],"n55":[96.39437,97.65871],"n56":[97.72121,98.95204],"n57":[99.01454,100.19938],"n58":[100.26188,101.27542],"n59":[101.33792,102.42404],"n60":[102.48654,103.69758],"n61":[103.76008,104.96225],"n62":[105.02475,106.19708],"n63":[106.25958,107.42954],"n64":[107.49204,108.69912],"n65":[108.76162,109.78596],"n66":[109.84846,110.91383],"n67":[110.97633,112.13196],"n68":[112.19446,113.37492],"n69":[113.43742,114.60104],"n70":[114.66354,115.77837],"n71":[115.84087,116.93008],"n72":[116.99258,118.175],"n73":[118.2375,119.52458],"n74":[119.58708,120.84675],"n75":[120.90925,122.07971],"n76":[122.14221,123.27796],"n77":[123.34046,124.53946],"n78":[124.60196,125.72163],"n79":[125.78413,126.50163],"n80":[126.56413,127.72621],"n81":[127.78871,128.77308],"n82":[128.83558,130.07683],"n83":[130.13933,131.16692],"n84":[131.22942,132.44858],"n85":[132.51108,133.61212],"n86":[133.67462,134.53933],"n87":[134.60183,135.65825],"n88":[135.72075,136.65321],"n89":[136.71571,137.735],"n90":[137.7975,138.81296],"n91":[138.87546,140.09292],"n92":[140.15542,141.13979],"n93":[141.20229,142.18892],"n94":[142.25142,143.32971],"n95":[143.39221,144.35321],"n96":[144.41571,145.07483],"n97":[145.13733,145.82163],"n98":[145.88413,146.93162],"n99":[146.99412,147.72071],"n100":[147.78321,148.60137],"n101":[148.66387,149.35142],"n102":[149.41392,150.368],"n103":[150.4305,151.16962],"n104":[151.23212,152.16762],"n105":[152.23012,153.26021],"p0":[153.32271,154.56117],"p1":[154.62367,155.62808],"p2":[155.69058,156.84554],"p3":[156.90804,157.97967],"p4":[158.04217,159.14979],"p5":[159.21229,160.31862],"p6":[160.38112,161.449],"p7":[161.5115,162.51925],"p8":[162.58175,163.62896],"p9":[163.69146,164.67429],"p10":[164.73679,165.96854],"p11":[166.03104,167.17521],"p12":[167.23771,168.28708],"p13":[168.34958,169.44779],"p14":[169.51029,170.55021],"p15":[170.61271,171.71321],"p16":[171.77571,172.7515],"p17":[172.814,173.67225],"p18":[173.73475,174.85029],"p19":[174.91279,176.02325],"p20":[176.08575,176.96358],"p21":[177.02608,177.94746],"p22":[178.00996,179.11867],"p23":[179.18117,180.23288],"p24":[180.29538,181.2845],"p25":[181.347,182.23012],"p26":[182.29262,183.24696],"p27":[183.30946,184.25571],"p28":[184.31821,185.36992],"p29":[185.43242,186.39317],"p30":[186.45567,187.47113],"p31":[187.53363,188.51112],"p32":[188.57362,189.54767],"p33":[189.61017,190.41237],"p34":[190.47487,191.53575],"p35":[191.59825,192.55721],"p36":[192.61971,193.61321],"p37":[193.67571,194.73892],"p38":[194.80142,195.84633],"p39":[195.90883,196.94446],"p40":[197.00696,197.97283],"p41":[198.03533,199.11729],"p42":[199.17979,200.20508],"p43":[200.26758,201.10462],"p44":[201.16712,202.133],"p45":[202.1955,203.21829],"p46":[203.28079,204.38492],"p47":[204.44742,205.58671],"p48":[205.64921,206.64842],"p49":[206.71092,207.58742],"p50":[207.64992,208.56713],"p51":[208.62963,209.59042],"p52":[209.65292,210.74996],"p53":[210.81246,212.11229],"p54":[212.17479,213.06371],"p55":[213.12621,214.23542],"p56":[214.29792,215.51038],"p57":[215.57288,216.55238],"p58":[216.61488,217.99967],"p59":[218.06217,219.52358],"p60":[219.58608,220.99246],"p61":[221.05496,222.54254],"p62":[222.60504,223.9705],"p63":[224.033,225.42337],"p64":[225.48587,226.89725],"p65":[226.95975,228.5255],"p66":[228.588,229.78592],"p67":[229.84842,231.26087],"p68":[231.32337,232.67633],"p69":[232.73883,233.96162],"p70":[234.02412,235.27246],"p71":[235.33496,236.39375],"p72":[236.45625,237.90767],"p73":[237.97017,239.14237],"p74":[239.20487,240.42092],"p75":[240.48342,241.84],"p76":[241.9025,243.25088],"p77":[243.31338,244.68642],"p78":[244.74892,246.04188],"p79":[246.10438,247.46258],"p80":[247.52508,248.86204],"p81":[248.92454,250.37987],"p82":[250.44237,251.89392],"p83":[251.95642,253.31254],"p84":[253.37504,254.79325],"p85":[254.85575,256.23158],"p86":[256.29408,257.73983],"p87":[257.80233,259.18046],"p88":[259.24296,260.69333],"p89":[260.75583,262.18912],"p90":[262.25162,263.48304],"p91":[263.54554,264.93425],"p92":[264.99675,266.45438],"p93":[266.51688,267.92375],"p94":[267.98625,269.475],"p95":[269.5375,270.98342],"p96":[271.04592,272.44883],"p97":[272.51133,273.97467],"p98":[274.03717,275.46417],"p99":[275.52667,276.908],"p100":[276.9705,278.22021],"p101":[278.28271,279.45904],"p102":[279.52154,280.95337],"p103":[281.01587,282.50263],"p104":[282.56513,283.92371],"p105":[283.98621,285.11279],"p106":[285.17529,286.31229],"p107":[286.37479,287.28496],"p108":[287.34746,288.41054],"p109":[288.47304,289.64971],"p110":[289.71221,291.15429],"p111":[291.21679,292.41079],"p112":[292.47329,293.66221],"p113":[293.72471,294.917],"p114":[294.9795,296.32767],"p115":[296.39017,297.65104],"v0":[297.71354,300.34975],"v1":[300.41225,302.68871],"v2":[302.75121,305.43767],"v3":[305.50017,307.98342],"v4":[308.04592,310.67454],"v5":[310.73704,313.41221],"v6":[313.47471,316.14121],"v7":[316.20371,318.6585],"v8":[318.721,321.39713],"v9":[321.45963,323.85712],"v10":[323.91962,326.58471],"v11":[326.64721,329.37492],"v12":[329.43742,331.97213],"v13":[332.03463,334.50867],"v14":[334.57117,337.22658],"v15":[337.28908,339.95908],"v16":[340.02158,342.72046],"v17":[342.78296,345.44825],"v18":[345.51075,347.92475],"v19":[347.98725,350.70483],"v20":[350.76733,353.46108],"v21":[353.52358,356.19825],"v22":[356.26075,358.80608],"v23":[358.86858,361.57988],"v24":[361.64238,364.34117],"v25":[364.40367,367.09713],"v26":[367.15963,369.99521],"v27":[370.05771,372.76554],"v28":[372.82804,375.48383],"v29":[375.54633,378.20162],"j0":[378.26412,380.06075],"j1":[380.12325,381.76162],"j2":[381.82412,383.63333],"j3":[383.69583,385.23638],"j4":[385.29888,387.04537],"j5":[387.10787,388.81937],"j6":[388.88187,390.589],"j7":[390.6515,392.29208],"j8":[392.35458,394.00067],"j9":[394.06317,395.84504],"j10":[395.90754,397.64196],"j11":[397.70446,399.43558],"j12":[399.49808,401.34017],"j13":[401.40267,403.14337],"j14":[403.20587,405.05762],"j15":[405.12012,407.09133],"j16":[407.15383,408.93371],"j17":[408.99621,410.93508],"j18":[410.99758,412.84892],"j19":[412.91142,414.84771],"j20":[414.91021,416.58371],"j21":[416.64621,418.46817],"j22":[418.53067,420.0425],"j23":[420.105,422.0135],"j24":[422.076,423.85692],"j25":[423.91942,425.69333],"j26":[425.75583,427.36088],"j27":[427.42338,428.97308],"j28":[429.03558,430.74896],"j29":[430.81146,432.62375],"j30":[432.68625,434.35529],"j31":[434.41779,436.30079],"j32":[436.36329,437.9475],"j33":[438.01,439.69583],"j34":[439.75833,441.47696],"j35":[441.53946,443.2],"j36":[443.2625,445.12088],"j37":[445.18338,447.03429],"j38":[447.09679,448.57571],"j39":[448.63821,450.52125],"j40":[450.58375,452.15862],"j41":[452.22112,454.26308],"j42":[454.32558,455.96254],"j43":[456.02504,457.69404],"j44":[457.75654,459.51692],"j45":[459.57942,461.27033],"j46":[461.33283,462.85133],"j47":[462.91383,464.45513],"j48":[464.51763,466.28325],"j49":[466.34575,467.91067],"j50":[467.97317,469.52908],"j51":[469.59158,471.23704],"j52":[471.29954,472.91479],"j53":[472.97729,474.53092],"j54":[474.59342,476.3775],"j55":[476.44,478.05275],"j56":[478.11525,479.75621]},roster=["GİZ", "ALADAĞLAR", "ÖZMEN BEY", "GÖKIRMAK", "DENİZ EFE", "BAY NALÇAKAN", "CUTHA", "AL TAN", "HANDSOME KING", "WHIZBANG", "KRALKARINCA", "O BİR ÇELİK", "TRUELY", "ETSUKO", "TOR GOLD", "SON OF COOGER", "UPAMECANO", "LOCO SUGAR", "RÜZGARDAHAN", "SAÇANŞAH", "TULUMAR", "MADRAS", "RABOVO", "SPECIAL MAN", "RIDE THE LIGHTNING", "TONBİ", "GÖZPINARI", "GRANDE FLUSSO", "DRAGON FLAME", "KAHRAMANOĞLU", "BEAUTY OF DARKNESS", "ERSELE BEYİ", "KLEIN", "TAHSİN SEFA", "BORREGO", "ZIZKA", "BRANDO", "BOĞAZ ÇOCUĞU", "AMAZING TOUCH", "KAYAFATİH", "ŞENALPTUĞ", "BY TÜRKOĞLU", "HEDBE", "TİRİLYE KARTALI", "GÖKMETE", "PATRICK STAR", "AKTAŞKAYA", "ALMIGHTY ESPRIT", "CAN EFE", "SIKIDOST", "DELİ UMUT", "HÜRTAYFA", "GRACE OF GOD", "ATİLLABEY", "BOZKIREFESİ", "SELANİK ASLANI", "THOMAS SHELBY", "KAYALARIN ŞAHI", "VINCITORE", "SOYLUŞAH", "DEO VOLENTE", "MANGUSTA", "DAŞ FATİH", "TUNÇ SİPERİ", "ŞIKTURBO", "MOUNTAIN", "AK FİLOZOF", "AKATAHAN", "AKSU HAN", "GÖLGENİN GÜCÜ", "İLLEDE DORU", "ASİL OĞLAN", "AMAN DULO", "LETS WIN TOGETHER", "NYMPHADORA TONKS", "AĞIR OĞLUM", "AKSU EFE", "BRAVE JUMPER", "İNEBOLU", "HÜKÜM", "SEVERUS SNAPE", "SELLYBOY", "PRINCE OF DARKNESS", "EMİR İLYAS", "İSYANINOĞLU", "ÖZÜDOĞRU", "ESTIMATE", "ALYCONE", "ATABEYLİ", "SELLY SON", "İSEN BUGA", "PEHLİVAN YILDIZI", "RATTLESNAKE", "GÜRBÜZ TAY", "ŞAHLANTAY", "NART ATEŞİ", "STAR RUNNER", "BAY MIRIK", "GÖĞÜBELİ", "ADDRESS", "TORUN YUSUF", "PLATFORM", "GÜNDÜZDÜŞÜ", "ALBAYRAK", "VIKING", "THE AUREL"],phrases=["lider.", "önde!", "liderliği aldı!", "farkı açıyor!", "takipte.", "bastırıyor!", "atakta!", "geliyor!", "kazanıyor!", "kazandı!", "düzlüğe önde çıktı!", "ikinciliğe girdi!", "öne geçti!", "farkı kapatıyor!", "direniyor!", "tempoyu belirliyor.", "İç kulvarda", "En dıştan", "Bariyer dibinden", "Dış kulvardan", "Favori", "Lider", "Hemen arkasında", "İkincilikte", "Bir numara", "İki numara", "Üç numara", "Dört numara", "Beş numara", "Altı numara", "Yedi numara", "Sekiz numara", "Dokuz numara", "On numara", "On bir numara", "On iki numara", "On üç numara", "On dört numara", "On beş numara", "On altı numara", "On yedi numara", "On sekiz numara", "On dokuz numara", "Yirmi numara", "Son bin metre.", "Son dört yüz!", "Son yüz metre!", "Son elli metre!", "Fark bir boy.", "Fark iki boy.", "Fark üç boy.", "Fark yarım boy!", "Son viraja giriliyor.", "Koşunun yarısı geride kaldı.", "Lider değişti!", "Üç safkan yan yana!", "Önde kıyasıya mücadele!", "Son metreler!", "Tekrar izliyoruz.", "Büyük bir çekişme!", "Fotoya birlikte girdiler!", "Fark açılıyor!", "Fark kapanıyor!", "Sonuç belli oldu.", "Gazi Koşusu!", "İstanbul Veliefendi'deyiz.", "Ankara'dayız.", "İzmir Şirinyer'deyiz.", "Adana Yeşiloba'dayız.", "Bursa'dayız.", "Şanlıurfa'dayız.", "Elazığ'dayız.", "Kocaeli Kartepe'deyiz.", "Antalya'dayız.", "Diyarbakır'dayız.", "Çim pistte", "Kum pistte", "Sentetik pistte", "Sekiz yüz metre.", "Dokuz yüz metre.", "Bin metre.", "Bin yüz metre.", "Bin iki yüz metre.", "Bin üç yüz metre.", "Bin dört yüz metre.", "Bin beş yüz metre.", "Bin altı yüz metre.", "Bin yedi yüz metre.", "Bin sekiz yüz metre.", "Bin dokuz yüz metre.", "İki bin metre.", "İki bin yüz metre.", "İki bin iki yüz metre.", "İki bin üç yüz metre.", "İki bin dört yüz metre.", "İki bin beş yüz metre.", "İki bin altı yüz metre.", "İki bin yedi yüz metre.", "İki bin sekiz yüz metre.", "Favori gerilerde kaldı.", "Sürpriz bir galibiyet!", "Startta oyalanan var.", "Bariyer dibinde boşluk arıyor.", "Dışarıdan kuvvetli geliyor!", "Kazananı alkışlıyoruz!", "Tribünler ayakta!", "Grup bir mücadele.", "Maiden koşu.", "Handikap koşusu.", "Kısa vadeli koşu.", "Safkanlar start yerinde.", "Son hazırlıklar tamam.", "Şimdi ağır çekimde.", "Rahat bir galibiyet!", "Finiş çizgisine doğru!", "İkinci atak geliyor!"];
+ cuts.twenty=[cuts.p43[0],cuts.p43[0]+.344];
+ const idsByName=new Map(roster.map((n,i)=>[n,'n'+i]));
+ const testName=raceUI('voiceHorse');
+ roster.map((n,i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0],'tr')).forEach(([n,i])=>testName.add(new Option(n,i)));
+ const idFor=u=>idsByName.get(HORSES[u.h][0].trim().toLocaleUpperCase('tr-TR'))||(u.lane<20?'p'+(24+u.lane):u.lane<29?['twenty','p'+(u.lane+4)]:[]);
  function recorded(i){
-   const a=sfx.ctx,src=a.createBufferSource(),[from,to]=cuts[i];
-   playing=src;src.buffer=pack;src.connect(a.destination);
-   src.playbackRate.value=i===4?1.22:i>=7?1:1.08;
-   src.onended=()=>{if(playing===src)playing=null;src.disconnect()};
-   src.start(0,from,to-from);
+   const a=sfx.ctx,sources=[],tokens=[i].flat().filter(k=>cuts[k]);
+   const mix=a.createGain(),lo=a.createBiquadFilter(),hi=a.createBiquadFilter(),comp=a.createDynamicsCompressor();
+   lo.type='highpass';lo.frequency.value=160;hi.type='lowpass';hi.frequency.value=4900;
+   comp.threshold.value=-22;comp.knee.value=10;comp.ratio.value=3;comp.attack.value=.004;comp.release.value=.115;
+   mix.gain.value=1.23;lo.connect(hi).connect(comp).connect(mix).connect(a.destination);
+   const batch=playing={stop(){mix.disconnect();sources.forEach(s=>s.stop())}};
+   let when=a.currentTime+.018;
+   tokens.forEach((k,j)=>{
+    const src=a.createBufferSource(),[from,to]=cuts[k];sources.push(src);
+    src.buffer=pack;src.connect(lo);src.playbackRate.value=String(k).startsWith('v')?1.04:String(k).startsWith('j')?1.01:tokens.length>1?1.06:1;
+    src.onended=()=>{src.disconnect();if(j===tokens.length-1&&playing===batch){playing=null;release()}};
+    src.start(when,from,to-from);when+=(to-from)/src.playbackRate.value;
+   })
  }
+ function intro(r){
+   if(r.tv.feature&&r.race.dist===2400&&r.race.srf==='Çim')return call(vText[0]+' '+vText[1],1.1,false,['v0','v1']);
+   const a=r.race,k=(a.dist-800)/100,city=65+Number(a.track);
+   const bits=[r.tv.feature?64:city,a.srf==='Çim'?75:a.srf==='Kum'?76:77];
+   if(Number.isInteger(k)&&k>=0&&k<=20)bits.push(78+k);
+   const kind=/G[ -]?1\b/i.test(a.name)?106:/maiden/i.test(a.name)?107:/handikap/i.test(a.name)?108:/KV/.test(a.name)?109:0;
+   if(kind&&!r.tv.feature)bits.splice(0,1,kind);
+   call(bits.map(i=>phrases[i]).join(' '),1.12,false,bits.map(i=>'p'+i))
+ }
+ function replay(){call(vText[24],1.12,true,'v24')}
+ // Select once per race. Async voice lists and delayed audio loads must not change the speaker.
+ let waiting=false,locked=false,preference='studio',choices=[],after=null,watchdog=0,broken=false;
+ const key=v=>v.voiceURI||v.name;
+ try{preference=localStorage.getItem('aty.announcer')||'studio'}catch{}
+ const picker=raceUI('voicePick'),hint=raceUI('voiceHint');
  function voices(){
-  try{voice=synth?.getVoices().filter(v=>/^tr([-_]|$)/i.test(v.lang)).sort((a,b)=>Number(b.localService)-Number(a.localService))[0]||null}catch{}
+  if(!locked){
+   try{
+    choices=window.SpeechSynthesisUtterance&&synth?synth.getVoices().filter(v=>/^tr([-_]|$)/i.test(v.lang))
+      .sort((a,b)=>Number(!!b.localService)-Number(!!a.localService)):[];
+   }catch{choices=[]}
+   voice=preference==='studio'?null:choices.find(v=>key(v)===preference)||choices[0]||null;
+   picker.replaceChildren(new Option('Stüdyo · 106 at','studio'),new Option('Otomatik seçim','auto'),
+     ...choices.map(v=>new Option('İsimli · '+v.name,key(v))));
+   picker.value=preference==='studio'||choices.some(v=>key(v)===preference)?preference:'auto';
+  }
   const btn=raceUI('booth');
-  btn.textContent=enabled?(pack?'Spiker · Stüdyo':voice?'Spiker · TR':'Spiker · Yazı'):'Spiker kapalı';
+  btn.textContent=enabled?(broken?'Spiker · Yazı':voice?'Spiker · İsimli':pack?'Spiker · Stüdyo':'Spiker · Yazı'):'Spiker kapalı';
   btn.setAttribute('aria-pressed',String(enabled));
-  btn.title=pack?'Türkçe stüdyo anonsları':voice?'Türkçe anlatımı aç veya kapat':'Türkçe sistem sesi bulunamadı. Yazılı anlatım kullanılabilir.';
+  btn.title=voice?'Türkçe anlatım · '+voice.name:'Stüdyo kayıtları · 106 at';
+  hint.textContent=broken?'Bu ses çalışmadı. Başka bir ses seçip tekrar dene.':voice?
+    voice.name+' bu cihazda tüm at adlarını okur. Telaffuzu aşağıdan dinleyebilirsin.':
+    (choices.length||preference==='studio'?'':'Bu tarayıcı Türkçe okuma sesi sunmuyor. ')+
+    '106 at ve 57 jokey kayıtlı. Diğer safkanlar numarasıyla anons edilir.';
  }
- function silence(){if(playing){try{playing.stop()}catch{}playing=null}if(spoken){try{synth.cancel()}catch{}spoken=null}}
- function stop(){silence();for(const o of loop){try{o.src.stop();o.src.disconnect();o.g.disconnect()}catch{}}loop=[]}
+ function choose(){
+   stop();locked=false;broken=false;preference=picker.value;
+   try{localStorage.setItem('aty.announcer',preference)}catch{}
+   voices();unlock()
+ }
+ picker.addEventListener('change',choose);
+ function preview(){
+   if(MUTE){hint.textContent='Ses kapalı. Denemek için oyun sesini aç.';return}
+   stop();locked=false;broken=false;voices();unlock();
+   if(!voice&&!pack){waiting=true;hint.textContent='Stüdyo kaydı yükleniyor…';return}
+   if(testName.value!=='')return call(roster[+testName.value]+' öne geçti!',1.14,true,['n'+testName.value,'p12'],true);
+   call('Giz ve Aladağlar başa baş!',1.15,true,13,true)
+ }
+ function release(){
+   clearTimeout(watchdog);
+   const next=after;after=null;
+   if(next&&!document.hidden&&enabled&&!MUTE)next()
+ }
+ function silence(){
+   waiting=false;after=null;clearTimeout(watchdog);
+   if(playing){const p=playing;playing=null;try{p.stop()}catch{}}
+   if(spoken){spoken=null;try{synth.cancel()}catch{}}
+ }
+ function busy(){return !!(spoken||playing)}
+ function stopBed(){for(const o of loop){try{o.src.stop();o.src.disconnect();o.g.disconnect()}catch{}}loop=[]}
+ function stop(){silence();stopBed()}
+ function finishCall(line,clip){
+   stopBed();
+   if(clip!==15&&clip!=='v13')play(10.12,12.78,.28,false);
+   const announce=()=>call(line,1.1,false,clip);
+   if(busy())after=announce;else announce()
+ }
  function unlock(){
   if(MUTE)return;
   try{
    const a=sfx.ctx??=new (window.AudioContext||window.webkitAudioContext)();
    if(a.state==='suspended')a.resume().catch(()=>{});
-   if(!pack&&!loading&&window.spikerPaket){ /* paket spiker-v1.js dosyasından gelir; gelene kadar sistem sesi ya da yazı kullanılır */
+   if(!pack&&!loading&&window.spikerPaket){ /* paket spiker-v4.js dosyasından gelir; gelene kadar sistem sesi ya da yazı kullanılır */
      loading=true;
      const mp3=window.spikerPaket;
 
-     a.decodeAudioData(Uint8Array.from(atob(mp3),c=>c.charCodeAt(0)).buffer).then(b=>{pack=b;window.spikerPaket=null;voices()}).catch(()=>{loading=false})
+     (()=>{const data=atob(mp3),bytes=new Uint8Array(data.length);for(let i=0;i<bytes.length;i++)bytes[i]=data.charCodeAt(i);
+      const decoder=window.OfflineAudioContext?new OfflineAudioContext(1,1,24000):a;
+      return decoder.decodeAudioData(bytes.slice().buffer).catch(()=>a.decodeAudioData(bytes.slice().buffer))})().then(b=>{pack=b;window.spikerPaket=null;voices();if(waiting&&raceUI('guide').open)preview()}).catch(()=>{loading=false})
    }
    if(window.trackSound&&!buffer&&!decoding){
     decoding=true;a.decodeAudioData(Uint8Array.from(atob(window.trackSound),c=>c.charCodeAt(0)).buffer).then(b=>{buffer=b;window.trackSound=null}).catch(e=>{decoding=false;console.warn("Ses",e)})
@@ -8321,23 +8751,31 @@ const broadcast=(()=>{
   if(repeat)src.start(0,start);else{src.start(0,start,end-start);g.gain.setTargetAtTime(0,a.currentTime+(end-start)/rate-.12,.035)}
   loop.push({src,g,kind})
  }
- function call(line,rate=1.12,force=false,clip=calls.indexOf(line)){
-  if(!enabled)return;
-  raceUI('commentary').textContent=line;
-  if(pack&&!MUTE){
-   if(clip>=0&&(!playing||force)){silence();recorded(clip)}
-   return
+ function call(line,rate=1.12,force=false,clip=-1,test=false){
+  if((!enabled&&!test)||document.hidden)return;
+  if(force)silence();
+  if(busy())return;
+  if(!test)raceUI('commentary').textContent=line;
+  if(MUTE||broken)return;
+  if(!locked)voices();
+  if(!voice){
+    if(pack&&[clip].flat().some(k=>cuts[k])){locked=true;recorded(clip)}
+    return
   }
-  if(!voice||MUTE||!synth||!window.SpeechSynthesisUtterance)return;
-  if(!force&&spoken&&synth.speaking)return;
-  silence();
-  try{
-   const q=spoken=new SpeechSynthesisUtterance(line);q.lang='tr-TR';q.voice=voice;q.rate=rate;q.pitch=rate>=1.25?1.09:rate<=1.13?.96:1;q.volume=.95;
-   q.onend=q.onerror=()=>{if(spoken===q)spoken=null};
-   synth.speak(q);
-  }catch{spoken=null}
+  const q=new SpeechSynthesisUtterance(line);
+  q.lang=voice.lang;q.voice=voice;q.rate=rate;q.pitch=1;q.volume=.98;
+  function ended(failed){
+    if(spoken!==q)return;
+    spoken=null;
+    if(failed){broken=true;voices()}
+    release()
+  }
+  q.onend=()=>ended(false);q.onerror=()=>ended(true);
+  spoken=q;locked=true;
+  watchdog=setTimeout(()=>{if(spoken===q){ended(true);try{synth.cancel()}catch{}}},Math.max(4700,line.length*155));
+  try{synth.speak(q)}catch{ended(true)}
  }
- const name=u=>HORSES[u.h][0].toLocaleLowerCase('tr-TR').replace(/(^|\s)\S/g,c=>c.toLocaleUpperCase('tr-TR'));
+ const name=u=>HORSES[u.h][0].trim().replace(/\s+/g,' ').toLocaleLowerCase('tr-TR').replace(/(^|[\s-])\S/g,c=>c.toLocaleUpperCase('tr-TR'));
  function cue(){
   if(MUTE||!buffer)return false;
   play(.43,1.96,.62,false);
@@ -8355,72 +8793,125 @@ const broadcast=(()=>{
    const heat=Math.max(0,1-left/600);
    for(const o of loop)if(o.kind){
     const crowd=o.kind==='crowd';
-    o.g.gain.setTargetAtTime((crowd?.065+.41*heat*heat+(gap<8&&heat>.5?.1:0):.58)*((spoken||playing)?.5:1),a.currentTime,.13);
+    o.g.gain.setTargetAtTime((crowd?(.065+.41*heat*heat+(gap<8&&heat>.5?.1:0))*(r.tv.prime?1.17:1):Math.min(.79,.24+4.2/Math.max(5,r.tv.cameraDistance||12)))*((spoken||playing)?.5:1),a.currentTime,.13);
     o.src.playbackRate.setTargetAtTime(crowd?1:Math.max(.62,Math.min(1.46,Math.sqrt(fast*r.slow)))*(.95+.12*heat),a.currentTime,.08)
    }
    if(!r.roar&&left<225){r.roar=true;play(10.14,12.75,.39,false)}
   }
   if(!r.callStage){
     r.callStage=1;r.callAt=now;r.called=lead.h;r.voiceUsed=new Set();
-    r.startGroup=!sorted.some(h=>h.badStart)&&(lead.x-sorted.at(-1).x)*dist<5;
-    call(calls[0],1.19,true);return
+    r.rankStamp=now;r.voiceRanks=sorted.map(u=>u.h);r.prevGap=gap;r.prevLeader=lead.h;
+    r.candidate=lead.h;r.since=now;r.mover=null;r.deltaGap=0;
+    call(lines[0],1.08,true,r.tv.feature?"v3":0);return
   }
-  if(r.order.length||!second)return;
-  if(!r.rankStamp||now-r.rankStamp>=950){
+  if(r.order.length||!second||!enabled||document.hidden)return;
+  if(lead.h!==r.candidate){r.candidate=lead.h;r.since=now}
+  if(now-r.rankStamp>=830){
     const old=r.voiceRanks;
-    r.mover=old&&sorted.slice(1,4).find((u,i)=>old.indexOf(u.h)-(i+1)>=3);
+    r.mover=sorted.slice(1,4).find((u,i)=>old.indexOf(u.h)-(i+1)>=3);
     r.rankStamp=now;r.voiceRanks=sorted.map(u=>u.h);
     r.deltaGap=r.prevLeader===lead.h?gap-r.prevGap:0;
     r.prevGap=gap;r.prevLeader=lead.h;
   }
-  const used=r.voiceUsed,home=r.course.home;
+  if(busy()||now-r.callAt<1450)return;
+  const used=r.voiceUsed,home=r.course.home, l=name(lead),s=name(second);
+  const stable=now-r.since>260,change=lead.h!==r.called&&stable;
+  const duo=(l==='Giz'&&s==='Aladağlar')||(l==='Aladağlar'&&s==='Giz');
   const trio=sorted.length>2&&(lead.x-sorted[2].x)*dist<4;
-  const final=left<=200&&!used.has('final');
-  if(!final&&(fast>1.5||playing||now-r.callAt<1950||left<200))return;
-  let clip=-1,detail='';
-  if(final){
-    used.add('final');
-    clip=trio?16:gap<2?17:gap<5?3:gap<9&&lead.h===r.called&&r.deltaGap<0?18:5;
-    detail=trio?calls[16]:gap<5?name(lead)+' ve '+name(second)+' başa baş!':name(lead)+' önde!';
-  }else if(lead.x<.32&&!used.has('start')&&sorted.some(h=>h.badStart)){
-    clip=8;used.add('start')
+  const lengths=gap*(r.course.scale||1)/2.4;
+  const fav=sorted.findIndex(u=>u.h===r.tv?.fav);
+  if(left<(fast>1.5?140:22))return;
+  let clip,detail,key;
+  function action(u,n,prefix){
+   detail=(prefix!=null?phrases[prefix]+' ':'')+name(u)+' '+phrases[n];
+   clip=[idFor(u),'p'+n];if(prefix!=null)clip.unshift('p'+prefix);
+  }
+  function phrase(i){clip='p'+i;detail=phrases[i]}
+  if(left<=205){
+   if(used.has('final'))return;
+   key='final';
+   if(duo&&lengths<1.2){clip=13;detail=lines[13]}
+   else if(trio&&(lead.x-sorted[2].x)*dist*r.course.scale<1.55)phrase(55);
+   else if(lengths<.45){clip=14;detail=l+' ve '+s+' burun buruna!'}
+   else if(lengths<1.5&&r.deltaGap<0)action(second,5);
+   else action(lead,lengths>2?1:14);
+  }else if(fast>1.5&&left<550)return;
+  else if(!used.has('opening')){
+    key='opening';
+    const late=sorted.find(h=>h.badStart);
+    if(late&&late!==lead&&lead.x<.23){phrase(100);detail=name(late)+' startta oyalandı.'}
+    else if(l==='Giz'){clip=4;detail=lines[4]}else action(lead,15);
   }else if(!r.course.short&&left<=home&&!used.has('home')){
-    used.add('home');clip=left>home-110?2:gap<7?15:2;
-  }else if(lead.h!==r.called&&!used.has(9)){
-    clip=9;detail=name(lead)+' öne geçti!';
-  }else if(r.mover&&!used.has(12)&&sorted.indexOf(r.mover)>0&&sorted.indexOf(r.mover)<4){
-    clip=12;detail=name(r.mover)+' atak yapıyor!';
-  }else if(gap>9&&r.deltaGap>3&&!used.has(10)){
-    clip=10;detail=name(lead)+' farkı açıyor!';
-  }else if(r.deltaGap< -3&&!used.has(11)){
-    clip=11;detail=name(second)+' farkı kapatıyor!';
-  }else if(left<=800&&left>740&&!used.has(13))clip=13;
-  else if(left<=600&&left>540&&!used.has(1))clip=1;
-  else if(left>home&&left<=r.course.entry&&!r.course.short&&!used.has(14))clip=14;
-  else if(lead.x<.32&&r.startGroup&&!used.has('start')){clip=7;used.add('start')}
-  else if(now-r.callAt>3200){
-    detail=(lead.lane+1)+' numaralı '+name(lead)+' lider.';
+    key='home';action(lead,10)
+  }else if(change){
+    action(lead,2);
+    if(l==='Giz'&&lead.lane===5){clip=3;detail=lines[3]}
+    if(l==='Aladağlar'){clip=5;detail=lines[5]}
+  }else if(r.mover&&!used.has('attack')&&sorted.indexOf(r.mover)>0&&sorted.indexOf(r.mover)<4){
+    const m=r.mover;key='attack';
+    action(m,7,m.path>lead.path+1?19:m.path<lead.path-1?16:null);
+  }else if(r.deltaGap< -3&&!used.has('closing')){
+    key='closing';action(second,13)
+  }else if(lengths>2&&r.deltaGap>3&&!used.has('clear')){
+    key='clear';action(lead,3)
+  }else if(left>home&&left<=r.course.entry&&!r.course.short&&!used.has('turn')){
+    key='turn';clip=8;detail=lines[8]
+  }else if(fav>=Math.ceil(sorted.length*.6)&&lead.x>.48&&!used.has('fav')){
+    key='fav';phrase(98);detail='Favori '+name(sorted[fav])+' gerilerde kaldı.'
+  }else if(left<=800&&left>735&&!used.has('800')){
+    key='800';clip=6;detail=lines[6]
+  }else if(left<=600&&left>535&&!used.has('600')){
+    key='600';clip=7;detail=lines[7]
+  }else if(stable&&now-r.callAt>2300){
+    const g=[.5,1,2,3].findIndex(n=>Math.abs(n-lengths)<.19);
+    if(g>=0&&!used.has('gap')){key='gap';phrase([51,48,49,50][g])}
+    else if(!used.has('second')){key='second';action(second,4)}
+    else if(!used.has('mid')&&lead.x>.5&&lead.x<.61){key='mid';phrase(53)}
+    else if(!used.has('leader')){key='leader';action(lead,0,fav===0?20:null)}
+    else return
   }else return;
-  if(clip>=0)used.add(clip);
-  r.callAt=now;r.called=lead.h;
-  call(detail||calls[clip],left<=home?1.26:1.13,final,clip);
+  if(r.tv.feature&&r.duel&&duo){
+   let id=key==='opening'?(l==='Aladağlar'?4:27):key==='turn'?8:key==='home'&&l==='Giz'?9:key==='closing'&&s==='Aladağlar'?10:key==='final'?(lengths<.85?12:l==='Giz'?11:25):key==='second'&&s==='Giz'?5:change?(l==='Giz'?6:7):28;
+   if(used.has('v'+id))return;
+   clip='v'+id;used.add(clip);detail=vText[id]
+  }
+  if(key)used.add(key);
+  r.callAt=now;if(!key||key==='opening'||key==='home')r.called=lead.h;
+  call(detail,left<=home?1.17:1.10,false,clip)
+ }
+ function summary(){call(vText[17],1.12,true,'v17')}
+ function podium(r){
+   if(r.tv.feature)call(vText[22],1.05,true,'v22');
+   play(10.14,12.73,.24,false)
  }
  function victory(){
-   stop();play(10.12,12.78,.45,false);
-   const clip=R.closeLine?20:R.margin*R.race.dist>18?19:6;
-   call(name(R.order[0])+' kazandı!',1.15,true,clip)
+   const u=R.order[0],winner=name(u),j=JOCKEYS[u.j]?.[0],idx=jNames.indexOf(j);
+   let clip=winner==='Aladağlar'?[16]:winner==='Giz'?[17]:[idFor(u),'p9'];
+   if(R.tv.feature&&winner==='Aladağlar')clip=['v14'];
+   if(R.tv.feature&&winner==='Giz')clip=['v29'];
+   let line=winner+' kazandı!';
+   if(R.tv.feature&&j==='MÜSLÜM ÇELİK'){clip.push('v15');line+=' '+vText[15]}
+   else if(idx>=0&&cuts['j'+idx]){clip.push('j'+idx);line+=' Jokeyi '+j+'.'}
+   const t=R.tv;
+   const n=R.closeLine?16:R.margin*R.race.dist*R.course.scale>5?19:t.held>u.lineAt*.86?20:t.first===R.runners.indexOf(u)&&!t.pass?21:-1;
+   if(n>=0){clip.push('v'+n);line+=' '+vText[n]}
+   finishCall(line,clip);
  }
- function reset(){stop();voices();unlock()}
+ function reset(){stop();broken=false;locked=false;voice=null;voices();unlock()}
  function toggle(){enabled=!enabled;try{localStorage.setItem('aty.voice',enabled?'on':'off')}catch{}
-  voices();unlock();silence();if(enabled&&pack)toast('Türkçe stüdyo anonsları açık');else if(enabled&&voice&&!MUTE)call('Yarış yayını.',1,true);else if(enabled&&!voice)toast('Bu cihazda Türkçe ses bulunamadı. Anonslar yazıyla gösterilecek.')}
+  voices();unlock();silence();
+  if(enabled)toast(voice?'İsimli anlatım açık · '+voice.name:'Stüdyo · 106 at');
+ }
  synth?.addEventListener?.('voiceschanged',voices);
+ raceUI('guide').addEventListener('close',()=>{if(!R)stop()});
  window.addEventListener('pagehide',stop);
- raceUI('trackAudio').addEventListener('load',()=>{if(R&&!MUTE)unlock()});
- raceUI('spikerFile').addEventListener('load',()=>{if(R&&!MUTE)unlock()});
+ raceUI('trackAudio').addEventListener('load',()=>{if((R||raceUI('guide').open)&&!MUTE)unlock()});
+ raceUI('spikerFile').addEventListener('load',()=>{if((R||raceUI('guide').open)&&!MUTE)unlock()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
  voices();
- return {tick,stop,reset,toggle,unlock,cue,call,victory,active:()=>enabled,hasBed:()=>!!buffer};
+ return {summary,podium,gateCue:()=>call(vText[2],1.1,false,'v2'),ready:()=>!!(pack||voice),intro,replay,tick,stop,preview,finishCall,reset,toggle,unlock,cue,call,victory,active:()=>enabled,hasBed:()=>!!buffer};
 })();
+
 
 const IKON=(yol)=>'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px">'+yol+'</svg>';
 const IK_SES=IKON('<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>'),
@@ -8486,22 +8977,29 @@ function drawHorse2D(ctx,x,y,silk,ph,coatIdx){
 }
 /* Veliefendi 3D */
 function init3D(){
+const grade=R.tv.grade;
 const T=THREE,$=id=>document.getElementById(id),V=(...a)=>new T.Vector3(...a),pi=Math.PI,{sin,cos}=Math
 let seed=832+R.race.track*997;function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
 const scene=new T.Scene,cam=new T.PerspectiveCamera(37,1,.045,420)
-const cv=$('track3d'),renderer=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
-cam.aspect=innerWidth<700?1.58:1.85;
-const width=innerWidth<700?880:Math.min(1760,Math.max(1280,Math.round(innerWidth*devicePixelRatio)));
-renderer.setSize(width,Math.round(width/cam.aspect),false);
-let frames=0,lastFrame=0,frameMean=0,resolution=1;
+const cv=$('track3d'),renderer=new T.WebGLRenderer({canvas:cv,antialias:grade>0,powerPreference:'high-performance'});
+let width,frames=0,lastFrame=0,frameMean=0,resolution=1;
+function fit(){
+ const wide=$('trackWrap').classList.contains('wide'),compact=innerWidth<=600;
+ const mobile=compact||pocketTV.matches||matchMedia('(pointer:coarse)').matches;
+ cam.aspect=wide?Math.min(2.65,Math.max(1.1,$('trackWrap').clientWidth/Math.max(1,$('trackWrap').clientHeight))):compact?1.26:innerWidth<700?1.58:1.85;
+ width=mobile?[600,850,1152,1500][grade]:[900,1180,1650,2240][grade];
+ renderer.setSize(Math.round(width*resolution),Math.round(width*resolution/cam.aspect),false);
+ cam.updateProjectionMatrix()
+}
+fit();
 function adaptResolution(){
  const now=performance.now(),interval=now-lastFrame;lastFrame=now;
  if(R.phase!=='run'||document.hidden||interval>250||interval<5)return;
  frameMean+=interval;
- if(++frames<24)return;
+ if(++frames<18)return;
  const avg=frameMean/frames;
  frames=0;frameMean=0;
- const next=avg>33?Math.max(.7,resolution-.15):avg<18?Math.min(1,resolution+.15):resolution;
+ const next=avg>33?Math.max(.6,resolution-.15):avg<18?Math.min(1,resolution+.15):resolution;
  if(Math.abs(next-resolution)<.01)return;
  resolution=next;
  renderer.setSize(Math.round(width*resolution),Math.round(width*resolution/cam.aspect),false);
@@ -8517,8 +9015,19 @@ function rod(p,c,a,b,r,r2=r){let A=V(...a),B=V(...b),D=B.clone().sub(A),m=mesh(p
 function loft(p,c,list){let pts=[],idx=[],n=16;list.forEach(([x,y,h,w],i)=>{for(let j=0;j<n;j++){let u=2*pi*j/n;pts.push(x,y+h*cos(u),w*sin(u));if(i){let a=i*n+j,b=i*n+(j+1)%n;idx.push(a-n,b-n,a,b-n,b,a)}}});let g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setIndex(idx);g.computeVertexNormals();return mesh(p,g,c)}
 function tex(w,h,fn){let a=document.createElement('canvas');a.width=w;a.height=h;let c=a.getContext('2d');fn(c,w,h);let t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;t.anisotropy=2;return t}
 function print(p,str,bg,fg,x,y,z,w,h,rot=0){let m=mesh(p,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex(512,128,c=>{c.fillStyle=bg;c.fillRect(0,0,512,128);c.fillStyle=fg;c.textAlign='center';c.font='italic 900 '+(str.length<3?112:56)+'px Arial';c.fillText(str,256,88,490)} )}),x,y,z);m.rotation.y=rot;return m}
-const sun=put(scene,new T.DirectionalLight(0xffe5bf,2.55),-38,56,24);scene.add(new T.HemisphereLight(0xfff6ec,0xa4ac91,1.72));scene.fog=new T.FogExp2(0xffeed6,.0073)
-const sky=mesh(scene,new T.SphereGeometry(350,36,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v;void main(){vec3 d=normalize(v);float a=max(d.y,0.);vec3 col=mix(vec3(1.,.915,.77),vec3(.24,.61,.88),pow(min(a*1.9,1.),.52));float l=max(0.,dot(d,normalize(vec3(-1.,.22,-.43))));gl_FragColor=vec4(col+vec3(.55,.35,.17)*pow(l,15.)+pow(l,1400.),1.);}' }))
+const weather=R.demo?R.sky:weatherOf(G.day);
+const light=+raceUI('raceLight').value;
+const night=light===4,amber=light===3,rainy=weather===2,feast=R.tv.prime;
+const sun=put(scene,new T.DirectionalLight(amber?0xffbb78:night?0xd8efff:0xffe5bf,amber?2.65:night?1.94:2.55),-38,amber?21:56,24);
+const hemi=new T.HemisphereLight(night?0xb2d4ff:amber?0xffdbbe:0xfff6ec,night?0x476383:0xa4ac91,night?1.04:1.72);
+scene.add(hemi);scene.fog=new T.FogExp2(night?0x0b172c:amber?0xe5aa80:0xffeed6,night?.011:.0073);
+const sky=mesh(scene,new T.SphereGeometry(350,36,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 v;
+void main(){
+vec3 d=normalize(v);float a=max(d.y,0.);
+vec3 col=mix(${night?'vec3(.14,.21,.35),vec3(.011,.032,.09)':amber?'vec3(1.,.62,.39),vec3(.26,.32,.55)':'vec3(1.,.915,.77),vec3(.24,.61,.88)'},pow(min(a*1.9,1.),.62));
+float l=max(0.,dot(d,normalize(vec3(-1.,.16,-.43))));
+gl_FragColor=vec4(col+vec3(.55,.31,.15)*pow(l,20.)*${night?'0.':'1.'}+pow(l,1550.)*${night?'.06':'1.'},1.);}`}))
+
 // Batch static background by geometry and color
 function bake(p){let map=new Map;for(let m of [...p.children]){if(!m.isMesh||m.material.map)continue;let key=m.geometry.uuid;if(!map.has(key))map.set(key,[]);map.get(key).push(m)}
 for(let a of map.values()){if(a.length<2)continue;let ins=new T.InstancedMesh(a[0].geometry,mat(0xffffff),a.length);a.forEach((m,i)=>{m.updateMatrix();ins.setMatrixAt(i,m.matrix);ins.setColorAt(i,m.material.color);p.remove(m)});p.add(ins)}}
@@ -8597,17 +9106,115 @@ signAt(pos(0),3.9,5,-7.6,'FİNİŞ','#c92935','#fff',1.24);
 for(let i=0;i<18;i++)box(rail,i%2?white:navy,0,.029,-7.23+i*.85,.24,.02,.85);
 bake(rail);
 // Layered stands. The front fascia, individual spectators and truss roof share batches.
+// Independent venue silhouettes, hospitality boxes and the infield judges' tower.
+const ripples=[],lamps=[];
+function decorate(p,w){
+ const count=[6,5,4,5,4,3,4,5,6,3][C.id],step=w/count;
+ for(let i=0;i<count;i++){
+   const x=step*(i+.5)-w/2;
+   const rise=[1.8,.3,2.2,1,2.6,.5,.9,1.4,1.2,.7][C.id]*((i%2||C.id===0)?1:.45);
+   const roofTop=11.34+rise;
+   box(p,stone,x,11.4,-4,step-.4,.38,12);
+   for(const side of [-1,1]){
+     const a=x+side*(step/2-.24);
+     rod(p,stone,[a,10.95,4.35],[a,roofTop,-5],.095);
+     rod(p,roof,[a,10.8,-7],[a,roofTop,-5],.16)
+   }
+   if(C.id===0||C.id===8||C.id===3){
+    box(p,roof,x,11+rise*.52,-.25,step-.05,.17,10).rotation.x=rise*.098
+   }
+   box(p,0x152f41,x,8,-6.9,step-.55,2.5,.45);
+   for(let j=-2;j<=2;j++)box(p,night&&j%2?0xffc66e:0x497080,x+j*step*.18,8,-6.55,step*.162,1.84,.2);
+   box(p,white,x,6.87,-5.95,step,.17,2.45);
+ }
+ if(C.id===0||C.id===1){
+  box(p,stone,0,13.15,-3,w*.34,3.8,6);
+  box(p,0x1a3b4d,0,13.3,.1,w*.32,2.36,.31);
+  box(p,roof,0,15.25,-2,w*.37,.5,8.3);
+  for(let k=-6;k<=6;k++)box(p,stone,k*w*.024,13.25,.3,.17,2.5,.2);
+  print(p,city.toLocaleUpperCase('tr-TR'),'#102d42','#fedc80',0,15.53,2.32,w*.16,1.96);
+ }
+ for(let k=-1;k<=1;k++){
+  const pole=k*w*.34;
+  box(p,white,pole,14,-4,.08,7,.08);
+  const geom=new T.PlaneGeometry(3,1.7,10,2);
+  geom.translate(1.5,0,0);
+  const flag=mesh(p,geom,new T.MeshBasicMaterial({map:tex(192,108,g=>{
+    g.fillStyle=k===0||R.tv.prime?'#b91c35':'#103b4a';g.fillRect(0,0,192,108);
+    if(k===0){
+     g.fillStyle='white';g.beginPath();g.arc(68,54,28,0,pi*2);g.fill();g.fillStyle='#b91c35';g.beginPath();g.arc(75,54,22.5,0,pi*2);g.fill();
+     g.fillStyle='white';g.beginPath();for(let i=0;i<10;i++){const a=pi+i*pi/5,r=i%2?5.5:14;g.lineTo(105+cos(a)*r,54+sin(a)*r)}g.fill();return
+    }
+    g.fillStyle='#fff';g.font='bold italic 44px Arial';g.textAlign='center';g.fillText(R.tv.feature?'GAZİ':k?'T V':'T A M',96,69)
+  }),side:T.DoubleSide}),pole,16.5,-4);
+  ripples.push(geom)
+ }
+}
+const crew=group(scene),bulbs=[];
+if(grade>0){
+ for(let i=0;i<(grade===1?5:12);i++){
+  const x=sign*(i-4)*3.2,z=-9.25-.17*(i%3),g=group(crew,x,0,z);
+  g.rotation.y=(i%3-1)*.33;
+  const press=i%3!==0,coat=press?0x2a3954:0xceee4a;
+  for(const a of [-1,1]){
+    rod(g,0x26313b,[a*.11,.87,0],[a*.18,.07,.08*a],.085);
+    rod(g,coat,[a*.23,1.4,0],[a*.12,1.45,.31],.086)
+  }
+  box(g,coat,0,1.12,0,.45,.62,.26);box(g,0xe8dfc0,0,1.07,.14,.44,.07,.02);
+  ball(g,0xc79573,0,1.59,0,.144,.18,.15);ball(g,navy,0,1.72,0,.16,.095,.17);
+  if(press){
+   box(g,0x121925,0,1.55,.25,.31,.19,.14);
+   rod(g,white,[0,1.55,.32],[0,1.55,.69],.082);
+   rod(g,0x0d1523,[0,1.55,.66],[0,1.55,.79],.095);
+   bulbs.push(ball(g,new T.MeshBasicMaterial({color:0xfffced}),0,1.69,.34,.09,.06,.04))
+  }
+  bake(g)
+ }
+}
+let boardMap,boardStamp='';
+function trackBoard(xs,ids,t){
+ crew.visible=!R.lens;
+ for(let k=0;k<bulbs.length;k++)bulbs[k].visible=!R.review&&Math.abs(1-xs[ids[0]])*D<38&&sin(t*10+k*7.3)>.983;
+ if(!boardMap)return;
+ const stamp=ids.slice(0,3).join('-')+Math.floor(t*3);
+ if(stamp===boardStamp)return;boardStamp=stamp;
+ const g=boardMap.image.getContext('2d');
+ g.fillStyle='#071825';g.fillRect(0,0,768,144);g.textAlign='center';g.font='900 47px Arial';
+ ids.slice(0,3).forEach((idx,i)=>{
+  const u=R.runners[idx];g.fillStyle=i?'#ecfdff':'#ffce56';g.fillText((u.lane+1)+'  '+HORSES[u.h][0],128+256*i,93,235)
+ });boardMap.needsUpdate=true
+}
+
+function tower(){
+ const t=group(scene,-sign*8,0,-13.5);
+ box(t,stone,0,3,0,2.6,6,2.7);
+ box(t,navy,0,6.45,0,4.2,1.6,3.1);
+ box(t,roof,0,7.43,0,5,.28,4.2);
+ for(let i=-2;i<=2;i++)box(t,0x7397a4,i*.78,6.5,1.6,.67,1,.08);
+ box(t,white,0,8.7,0,.1,3,.1);
+ print(t,'VARIŞ','#102839','#ffffff',0,5,1.51,3,.94);
+ bake(t);
+ const board=group(scene,sign*11,0,-16);
+ for(let x of [-4,4])box(board,navy,x,2.8,0,.4,5.6,.42);
+ box(board,navy,0,6,0,12.5,5.9,.48);box(board,gold,0,8.86,0,12.55,.15,.49);
+ print(board,R.tv.feature?'GAZİ KOŞUSU':city.toLocaleUpperCase('tr-TR'),'#102a41','#ffde88',0,7.4,.27,11.9,2.1);
+ if(grade>0){boardMap=tex(768,144,g=>{g.fillStyle='#0a1724';g.fillRect(0,0,768,144);g.fillStyle='#ffdb79';g.textAlign='center';g.font='bold 74px Arial';g.fillText('TAMGAÇ TV',384,100)});mesh(board,new T.PlaneGeometry(11.9,2.2),new T.MeshBasicMaterial({map:boardMap}),0,4.91,.27)}
+ else print(board,D+' M    '+R.race.srf.toLocaleUpperCase('tr-TR'),'#091e2e','#f9fbfa',0,4.91,.27,11.9,2.2);
+ print(board,'TAMGAÇ TV','#0d2232','#ffda79',0,6,-.27,12,3,pi);
+ bake(board)
+}
 function stand(x,z,w,rot){
  const p=group(scene,x,0,z);p.rotation.y=rot;
  box(p,0x304455,0,3,-5,w,6,10);box(p,0x557b88,0,7.9,-9,w,4,2);
  for(let i=0;i<11;i++){
   box(p,i%2?0x818786:0xadb5b2,0,1.25+i*.49,-i*.74,w,.7,1.1);
   const row=group(p);crowdRows.push(row);
-  for(let k=-w/2+1;k<w/2;k+=.79){
-   if(Math.abs(k%11)<1||rnd()<.07)continue;
+  for(let k=-w/2+1;k<w/2;k+=[1.62,1.02,.76,.61][grade]){
+   if(Math.abs(k%11)<1||rnd()<(feast?.015:.28))continue;
    const y=1.86+i*.49+rnd()*.18;
    box(row,[0xe2c69d,0x29446b,0xeee9dd,0xb73538,0x2a393a,0xe8b445,0x548293][Math.floor(rnd()*7)],k,y,-i*.74,.46,.56,.39);
-   box(row,0xbd8965,k,y+.39,-i*.74,.25,.26,.28)
+   box(row,[0xbd8965,0xebbe99,0x91634d][Math.floor(rnd()*3)],k,y+.39,-i*.74,.25,.26,.28);
+   if(feast&&grade>0&&rnd()<.27)for(const a of [-1,1])box(row,0xd89e78,k+.28*a,y+.35,-i*.74,.085,.62,.085).rotation.z=-a*.39
   }
   bake(row)
  }
@@ -8627,11 +9234,11 @@ function stand(x,z,w,rot){
  box(p,0xd8ac49,0,10.85,4.55,w+1,.11,.22);
  box(p,navy,0,.95,.62,w,1.77,.4);
  print(p,city.toLocaleUpperCase('tr-TR'),'#112d3c','#ffe6a2',0,.99,.85,14,1.64);
- bake(p);return p
+ decorate(p,w);bake(p);return p
 }
 stand(center,-rad*2-(C.id===2?30:19),standWidth*.86,0);
 const frontStand=stand(center,21,standWidth,pi);
-const pond=ball(world,0x418d99,center,-.11,-rad,19,.19,Math.max(4,rad-17));
+tower();const pond=ball(world,0x418d99,center,-.11,-rad,19,.19,Math.max(4,rad-17));
 const leaf=new T.IcosahedronGeometry(1,1);
 function tree(x,z,h){
  if(flora==='palm'&&h>6&&rnd()<.65){
@@ -8664,7 +9271,7 @@ for(let i=0;i<28;i++){
 for(let i=0;i<10;i++){
  let p=pos((i+.34)*lap/10,true);
  if(isFinite(C.spur)&&Math.hypot(p.x-pos(C.spur).x,p.z-pos(C.spur).z)<42)continue;
- box(world,0x809197,...local(p,0,9,27),.29,18,.29);
+ lamps.push(p);box(world,0x809197,...local(p,0,9,27),.29,18,.29);
  orient(box(world,navy,...local(p,0,18,27),5.2,2.7,.24),p);
  for(let k=-2;k<=2;k++)for(let j=-1;j<=1;j++)box(world,0xffefbc,...local(p,k,18+j*.78,26.8),.62,.49,.42)
 }
@@ -8689,7 +9296,7 @@ const gate=group(scene),doors=[];
 const spacing=Math.min(1.48,11.65/Math.max(1,R.runners.length-1));
 for(let u of R.runners){
  let p=pos(D),v=(u.lane-(R.runners.length-1)/2)*spacing;
- const stall=group(gate,...local(p,0,0,v));stall.rotation.y=Math.atan2(p.nx,p.nz)+pi/2;
+ const stall=group(gate,...local(p,-1.8,0,v));stall.rotation.y=Math.atan2(p.nx,p.nz)+pi/2;
  for(let side of [-1,1]){
    box(stall,0x15483c,spacing*.5*side,1.32,0,.065,2.64,3.46);
    const door=group(stall,spacing*.5*side,0,-sign*1.83);
@@ -8706,7 +9313,7 @@ const skinShade=new T.MeshBasicMaterial({color:sand?0x96724c:0x42552b,side:T.Dou
 skinShade.onBeforeCompile=shader=>{
  shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
  vec4 worldPos=modelMatrix*vec4(transformed,1.);
- worldPos.xz+=worldPos.y*vec2(.68,-.43);
+ worldPos.xz+=worldPos.y*vec2(.68,-.43)*${amber?'2.15':night?'.54':'1.'};
  worldPos.y=.017;
  vec4 mvPosition=viewMatrix*worldPos;
  gl_Position=projectionMatrix*mvPosition;`);
@@ -8765,7 +9372,7 @@ function saddled(id,z,coat,silk,accent,clothColors,personal){
  const arms=[];
  const darks=[0xffffff,0x996e60,0xffbe89,0x615e61,0xffffff,0xef9772,0xb28d88,0xffcf99];
  const tint=personal?0xffb37c:darks[Math.max(0,coats.indexOf(coat))];
- const shadows=[],meshes=[];model.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o)});
+ let sheenMat;const shadows=[],meshes=[];model.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o)});
  for(const o of meshes){
    const m=o.material;
    if(m.name==='Number'){o.visible=false;continue}
@@ -8773,6 +9380,7 @@ function saddled(id,z,coat,silk,accent,clothColors,personal){
    if(m.name==='Coat'||m.name==='Cloth_Blue'){
      o.material=m.clone();
      if(m.name==='Coat'){
+       sheenMat=o.material;
        const col=o.material.color.setHex(tint);
        col.multiplyScalar(personal?1.85:1.25);
        if(coat===0xb6aea5){col.setRGB(2.3,3.2,3.9);o.material.emissive.setHex(0x736f69)}
@@ -8802,15 +9410,44 @@ rod(arm,silk,[-.18,-.235,.085*s],[.16,-.215,.043*s],.055,.041);ball(arm,boot,.16
  }
  ball(body,white,-.186,1.77,0,.166,.126,.18);
  ball(rider,silk,.17,.145,0,.331,.134,.183,.58);ball(rider,accent,.15,.135,0,.062,.141,.187,.58)
-ball(rider,0xb97049,.509,.329,0,.12,.137,.122,-.45);ball(rider,black,.558,.342,0,.106,.055,.138,-.33);ball(rider,silk,.489,.403,0,.152,.119,.15,-.28);ball(rider,accent,.6,.399,0,.127,.019,.131,-.31)
+const gaze=group(rider,.49,.33,0);const helmetStart=rider.children.length;ball(rider,0xb97049,.509,.329,0,.12,.137,.122,-.45);ball(rider,black,.558,.342,0,.106,.055,.138,-.33);ball(rider,silk,.489,.403,0,.152,.119,.15,-.28);ball(rider,accent,.6,.399,0,.127,.019,.131,-.31)
+ for(const q of rider.children.slice(helmetStart)){q.position.sub(gaze.position);gaze.add(q)}
+ const tailChain=[1,2,3,4,5].map(i=>model.getObjectByName('Tail'+i)).filter(Boolean);
+ const neck=model.getObjectByName('Neck2'),chest=model.getObjectByName('Chest'),hips=model.getObjectByName('Hips');
+ const bones=[neck,chest,hips,head,...tailChain].filter(Boolean);
+ const originals=bones.map(n=>[n.quaternion.clone(),n.scale.clone()]);
+ const lines=new T.BufferGeometry(),ends=new Float32Array(24);
+ lines.setAttribute('position',new T.BufferAttribute(ends,3));
+ const reins=put(scene,new T.LineSegments(lines,new T.LineBasicMaterial({color:0x211716})));
+ reins.frustumCulled=false;
+ const pinch=V(),bit=V(),middle=V();
+ function straps(wave,drive){
+  rider.updateWorldMatrix(true,true);
+  arms.forEach((arm,i)=>{
+   const s=i?1:-1;
+   pinch.set(.16,-.218,.043*s).applyMatrix4(arm.matrixWorld);
+   if(i===0&&R.finished&&R.order[0]===R.runners[runnerIndex]&&!R.review&&!R.lens)pinch.set(.16,-.218,.043).applyMatrix4(arms[1].matrixWorld);
+   bit.copy(nose).applyMatrix4(head.matrixWorld);
+   bit.x+=s*.103*sin(root.rotation.y)-.17*cos(root.rotation.y);bit.z+=s*.103*cos(root.rotation.y)+.17*sin(root.rotation.y);bit.y+=.053;
+   middle.lerpVectors(pinch,bit,.5);middle.y-=.048*(1-drive)+.012*wave;
+   pinch.toArray(ends,i*12);middle.toArray(ends,i*12+3);middle.toArray(ends,i*12+6);bit.toArray(ends,i*12+9)
+  });lines.attributes.position.needsUpdate=true
+ }
  const runnerIndex=runners.length;const saddle=new T.Matrix4().makeTranslation(.13464,-1.40109,0);
  body.matrixAutoUpdate=false;
  function animate(t,drive,bank,active,distance,left,u){
    rig.position.copy(root.position);rig.rotation.copy(root.rotation);
    model.rotation.order='XYZ';model.rotation.x=bank;
    const blend=active||t>0?Math.min(1,t*9):0;
+   bones.forEach((bone,k)=>{bone.quaternion.copy(originals[k][0]);bone.scale.copy(originals[k][1])});
    const lateStride=Math.max(0,distance-stridePath(runnerIndex,D*.38));
-   const cycle=(distance+lateStride*(.026+.042*phase))/(6.38+phase*.27)+phase;
+   const wear=Math.min(1,Math.max(0,(D-left)/D)),shorter=Math.max(0,wear-.5);
+   const cycle=(distance+lateStride*(.018+.048*phase)+distance*.145*shorter*shorter)/(6.29+phase*.49)+phase;
+   if(sheenMat&&grade>0){
+    const wet=rainy?.95:.16+wear*.68;
+    sheenMat.roughness=.76-wet*.43;sheenMat.shininess=15+wet*29;
+    if(sheenMat.specular)sheenMat.specular.setScalar(.055+.19*wet)
+   }
    idle.time=(phase*2+t)%idle.getClip().duration;
    run.time=(cycle%1)*run.getClip().duration;
    idle.setEffectiveWeight(1-blend);run.setEffectiveWeight(blend);mixer.update(0);
@@ -8818,6 +9455,12 @@ ball(rider,0xb97049,.509,.329,0,.12,.137,.122,-.45);ball(rider,black,.558,.342,0
    const f=cycle%1;
    const bump=(x,w)=>Math.abs(f-x)<w?.5+.5*cos(pi*(f-x)/w):0;
    model.position.y=blend*(.043*bump(.602,.072)+.033*bump(.706,.069));
+   const pace=2*pi*cycle, tired=Math.min(1,Math.max(0,u.fat||0));
+   const lastPush=left>0&&left<70?sin(pi*left/70):0;
+   tailChain.forEach((bone,i)=>{bone.rotation.y+=.068*sin(6*t+phase*6-i*.72);bone.rotation.x+=.04*sin(pace-i*.82)});
+   if(neck)neck.rotation.x+=blend*(.047*tired+.022*sin(pace)-.035*lastPush);
+   if(chest)chest.scale.z*=1+.032*blend*sin(pace+.45);
+   if(hips)hips.scale.z*=1+.027*blend*cos(pace);
    solveHind(cycle,blend,bank);
    rig.updateMatrixWorld(true);
    if(Math.abs(left)<75){
@@ -8830,14 +9473,18 @@ ball(rider,0xb97049,.509,.329,0,.12,.137,.122,-.45);ball(rider,black,.558,.342,0
    body.matrixWorldNeedsUpdate=true;
    const ease=Math.min(1,Math.max(0,(-left-10)/84));
    const effort=drive*blend,pulse=sin(cycle*2*pi);
-   rider.rotation.z=-.09-.14*effort-.068*blend*pulse+.64*ease;
+   rider.rotation.z=-.09-.14*effort-.17*lastPush-(.068+.054*lastPush)*blend*pulse+.64*ease;
    rider.rotation.x=bank*.65;
    arms.forEach((arm,k)=>{
     const salute=R.finished&&!R.review&&!R.lens&&R.order[0]===u&&k===0?ease:0;
-    arm.rotation.z=.12*pulse*(1+effort)+.1*effort-1.03*ease+3.18*salute;
+    arm.rotation.z=.12*pulse*(1+effort+lastPush)+.1*effort-1.03*ease+3.18*salute;
     arm.rotation.x=salute*.38;
    });
    rider.position.y=1.79-.035*blend*cos(cycle*2*pi);
+   gaze.rotation.y=left<200||left>D*.87?0:(phase>.5?1:-1)*.58*Math.pow(Math.max(0,cos(t*1.63+phase*12)),9);
+   rider.position.x=-.18+lastPush*.067+.035*drive*sin(pace);
+   straps(pulse,drive)
+
  }
  runners.push({root,body,rider,phase,animate,rig,mixer,shadows});
 }
@@ -8907,7 +9554,7 @@ models.visible=false;models.updateMatrixWorld(true)
 let sets=new Map;models.traverse(m=>{if(!m.isMesh)return;if(m.material.map){let copy=m.clone();copy.matrixAutoUpdate=false;scene.add(copy);m.copyTo=copy;return}
 let key=m.geometry===sphere?'s':m.geometry===cube?'b':m.geometry===cy?'c':m.geometry.type==='CylinderGeometry'?m.geometry.parameters.radiusTop:m.geometry.uuid
 if(!sets.has(key))sets.set(key,[]);sets.get(key).push(m)})
-let shadeMat=new T.MeshBasicMaterial({color:sand?0x906241:0x405126,side:T.DoubleSide}),proj=new T.Matrix4().set(1,.68,0,0,0,.0001,0,.016,0,-.43,1,0,0,0,0,1)
+let shadeMat=new T.MeshBasicMaterial({color:sand?0x906241:0x405126,side:T.DoubleSide}),proj=new T.Matrix4().set(1,.68*(amber?2.15:night?.54:1),0,0,0,.0001,0,.016,0,-.43*(amber?2.15:night?.54:1),1,0,0,0,0,1)
 const racingMaterial=new T.MeshPhongMaterial({color:0xffffff,side:T.DoubleSide,specular:0x29231f,shininess:23});
 const edgeLight=put(scene,new T.DirectionalLight(0xffdeaf,1.02),27,18,-38);
 for(let arr of sets.values()){let obj=arr.obj=new T.InstancedMesh(arr[0].geometry,racingMaterial,arr.length),shade=arr.shade=new T.InstancedMesh(arr[0].geometry,shadeMat,arr.length);scene.add(obj,shade);obj.frustumCulled=shade.frustumCulled=false;arr.forEach((m,i)=>obj.setColorAt(i,m.material.color))}
@@ -8932,19 +9579,59 @@ const aoTex=tex(128,64,(ctx,w,h)=>{
 const aoMat=new T.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false});
 const aoPlane=new T.PlaneGeometry(3.7,1.45);aoPlane.rotateX(-pi/2);
 for(const h of runners)h.ao=mesh(scene,aoPlane,aoMat);
-const weather=R.demo?R.sky:weatherOf(G.day),rainy=weather===2;
+
 const water=new Float32Array(600*6);
 const rainGeo=new T.BufferGeometry();
 rainGeo.setAttribute('position',new T.BufferAttribute(water,3));
 const rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xe1efff,transparent:true,opacity:.28,depthWrite:false}));
 rain.frustumCulled=false;rain.visible=rainy;scene.add(rain);
 if(weather){
-  scene.fog.color.setHex(rainy?0xb1c1cb:0xf0ece0);
+  if(!night&&!amber)scene.fog.color.setHex(rainy?0xb1c1cb:0xf0ece0);
   scene.fog.density=rainy?.014:.009;
-  sky.material.fragmentShader=sky.material.fragmentShader.replace('gl_FragColor=vec4(col+',rainy?'col=mix(vec3(.37,.48,.6),vec3(.83,.86,.86),exp(-4.*a));gl_FragColor=vec4(col+0.*':'gl_FragColor=vec4(col+0.35*');
+  if(!night&&!amber)sky.material.fragmentShader=sky.material.fragmentShader.replace('gl_FragColor=vec4(col+',rainy?'col=mix(vec3(.37,.48,.6),vec3(.83,.86,.86),exp(-4.*a));gl_FragColor=vec4(col+0.*':'gl_FragColor=vec4(col+0.35*');
   shadeMat.color.setHex(sand?0x937454:0x526e39);
-  sun.intensity=rainy?1.58:2.05;edgeLight.intensity=rainy?.6:.82;
+  if(!night&&!amber)sun.intensity=rainy?1.58:2.05;edgeLight.intensity=rainy?.6:.82;
   shadeMat.color.setHex(sand?0x856544:0x445d33);
+}
+if(night){
+ edgeLight.color.setHex(0xb8e1ff);edgeLight.intensity=1.67;
+ const glow=tex(128,128,g=>{let a=g.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'#ffffffee');a.addColorStop(.23,'#c8e6ff99');a.addColorStop(1,'#8ec6ff00');g.fillStyle=a;g.fillRect(0,0,128,128)});
+ const halo=new T.SpriteMaterial({map:glow,depthWrite:false,transparent:true,blending:T.AdditiveBlending});
+ for(const p of lamps){
+  const s=put(scene,new T.Sprite(halo),...local(p,0,18,26.25));s.scale.set(14,10,1);
+  const luminous=new T.MeshBasicMaterial({color:0xf4fbff});
+  for(let k=-2;k<=2;k++)orient(box(scene,luminous,...local(p,k,18,26.65),.79,1.94,.1),p)
+ }
+}
+if(rainy||night){
+ const sheen=new T.MeshPhongMaterial({map:grass,side:T.DoubleSide,shininess:rainy?24:52,specular:rainy?0x595f64:0x243241,color:rainy?0xa0a8b0:0xc5dcf0});
+ scene.traverse(o=>{if(o.material===turf)o.material=sheen});turf.dispose()
+}
+const specks=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial({color:rainy?0x58432b:sand?0xb1834e:0x48732e}),runners.length*10);
+specks.frustumCulled=false;scene.add(specks);
+const chip=new T.Object3D;
+function effects(t,active){
+ for(const [idx,geom] of ripples.entries()){
+  let a=geom.attributes.position;
+  for(let j=0;j<a.count;j++){
+   const x=a.getX(j);
+   a.setZ(j,x*.115*sin(t*6.4-x*2.85+idx*.6)+x*.04*sin(t*13-x*5.2))
+  }a.needsUpdate=true
+ }
+ specks.visible=grade>0&&active&&!R.lens&&t>.12;
+ if(!specks.visible)return;
+ let n=0;
+ for(let h of runners){
+  const a=h.root.position,yaw=h.root.rotation.y;
+  for(let i=0;i<10;i++){
+   const life=(t*2.18+h.phase+Math.floor(i/5)*.5+i*.011)%1;
+   const back=.65+life*(2.2+(i%4)*.38),off=sin(i*81+h.phase*6)*(.17+life*.54);
+   chip.position.set(a.x-back*cos(yaw)+off*sin(yaw),.02+(sand?2.25:1.38)*life*(1-life),a.z+back*sin(yaw)+off*cos(yaw));
+   const f=(rainy?.062:sand?.04:.029)*(1-life*.6);chip.scale.set(f,f*.7,f*1.8);
+   chip.rotation.set(i+t*19,i*2,life*15);chip.updateMatrix();specks.setMatrixAt(n++,chip.matrix)
+  }
+ }
+ specks.instanceMatrix.needsUpdate=true
 }
 function drizzle(x,z){
   if(!rainy)return;
@@ -9019,15 +9706,17 @@ function render(dt){
  if(renderer.getContext().isContextLost())throw Error('WebGL unavailable');
  const replay=R.lens||R.review, xs=replay?replay.xs:broadcastPositions(R.trackTime||0);
  const ids=[...xs.keys()].sort((a,b)=>xs[b]-xs[a]||R.order.indexOf(R.runners[a])-R.order.indexOf(R.runners[b]));
+ trackBoard(xs,ids,replay?.t||R.trackTime||0);
  const lead=ids[0],pr=Math.min(1,xs[lead]),rem=(1-pr)*D,section=C.seg(rem),past=(xs[lead]-1)*D;
  const mode=+$('raceCam').value,pick=+$('chooseHorse').value;
  const mine=ids.find(i=>R.runners[i].mine);
- const which=R.lens?lead:pick>=0?pick:(mine!==undefined&&!R.runners[mine].hurt&&((mode&&mode!==6)||(!replay&&rem>65))?mine:lead);
+ const featured=contender(R);
+ const which=featured>=0?featured:R.recap?lead:R.lens?lead:pick>=0?pick:R.finished&&!replay&&R.order[0]?R.runners.indexOf(R.order[0]):mode===8?lead:(mine!==undefined&&!R.runners[mine].hurt&&((mode&&mode!==6)||(!replay&&rem>65))?mine:lead);
  const target=R.runners[which],near=rem<C.home;
  elapsed=replay?replay.t:(R.trackTime||0);
- const active=R.phase==='run'||!!replay||R.phase==='done'&&R.runout<3.5;
+ const active=R.phase==='run'||!!replay||R.phase==='done'&&R.runout<(R.tv?.walk||3.5);
  const roar=Math.min(1,Math.max(0,1-rem/480));
- crowdRows.forEach((row,i)=>{row.position.y=roar*(.32+.15*sin(elapsed*8+i*1.7));row.scale.y=1+roar*.026});
+ crowdRows.forEach((row,i)=>{const lift=roar*(feast?1.1:.52);row.position.y=lift*(.38+.15*sin(elapsed*8+i*1.7))+.028*sin(elapsed*2+i);row.scale.y=1+lift*.031;row.position.x=.042*sin(elapsed*4+i)});
  gate.visible=pr<.06;
  for(const [part,side] of doors)part.rotation.y=-side*sign*Math.min(1,elapsed*12)*1.52;
  for(let i=0;i<runners.length;i++){
@@ -9035,10 +9724,11 @@ function render(dt){
   const left=(1-xs[i])*D;
   const p=pos(left),width=(u.lane-(runners.length-1)/2)*spacing;
   const lateral=replay?.paths?.[i]??u.path??width;
-  const loc=local(p,-1.695,0,lateral);
+  const settling=R.phase==='pre'?(featured>=0?1:Math.max(0,1-((R.intro||0)*1.9-i*.065)/.52)):0;
+  const loc=local(p,-1.695-3.6*Math.min(1,settling)-(featured===i?9:0),0,featured===i?0:lateral);
   h.root.position.set(...loc);h.root.rotation.y=Math.atan2(-p.dz,p.dx);
   const before=pos(left+22),after=pos(left-22);
-  const bank=Math.max(-.145,Math.min(.145,(before.dx*after.dz-before.dz*after.dx)*.43));
+  const bank=Math.max(-.145,Math.min(.145,(before.dx*after.dz-before.dz*after.dx)*.51));
   h.ao.position.set(loc[0],.026,loc[2]);h.ao.rotation.y=h.root.rotation.y;
   if(h.animate){
     const drive=Math.max(0,1-rem/C.home)*Math.exp(-Math.max(0,-left)/55);
@@ -9052,13 +9742,26 @@ function render(dt){
   h.mane.forEach((tuft,k)=>{tuft.rotation.y=(k<12?.13:.35)*sin(elapsed*13-k*.58+h.phase);tuft.position.z=.014*cos(elapsed*14-k*.53)});
   h.rider.rotation.z-=.14*Math.max(0,1-rem/C.home);
  }
- update();blades.visible=active;spray(elapsed);
+ update();blades.visible=active&&!R.lens;spray(elapsed);effects(elapsed||R.intro*5||0,active);
  const h=runners[which],fp=h.root.position;
  const p=pos((1-xs[which])*D);
  // Frame the tracked horse in track-local coordinates, including on bends.
  let m=mode||(rem<34?5:near?1:pr<.095?4:pr<.27?1:section%2&&rem>C.home+90?3:pr<.51?2:1);
  if(replay&&!mode)m=rem<32?5:1;
  if(!mode&&past>19)m=7;
+ const director=mode===8,pre=R.phase==='pre',intro=R.intro||0;
+ if(pre)m=featured>=0?40:intro<.54?30:31;
+ else if(director){
+   m=past>22?37:rem<43?5:rem<202?36:near?6:pr>.24&&pr<.42?38:rem<C.entry&&rem>C.home+12?34:pr<.067?31:pr<.2?32:33;
+   if(replay&&rem>=43)m=36
+ }
+ if(R.finished&&!replay&&past>32&&pick<0&&(R.tv.prime||director))m=37;
+ if(R.recap)m=R.recap;
+ if(!R.recap){
+  if(featured>=0)cutCard(R.tv.feature?'GAZİ   /   SAFKANLAR':'KOŞUNUN FAVORİSİ',(target.lane+1)+'   '+HORSES[target.h][0],JOCKEYS[target.j]?.[0]||'');
+  else if(pre&&R.tv.feature&&intro<.14)cutCard('TAMGAÇ TV     •     ÖZEL YAYIN','GAZİ KOŞUSU',city.toLocaleUpperCase('tr-TR')+'    /    '+D+' m   '+R.race.srf.toLocaleUpperCase('tr-TR'));
+  else cutCard()
+ }
  const zoom=Math.max(1,1.54/cam.aspect),sprint=Math.max(0,1-rem/C.home);
  const aim=(a,y,v)=>V(fp.x+p.dx*a+p.nx*v,y,fp.z+p.dz*a+p.nz*v);
  const cut=shot!==m||!dt||replay||followIndex<0;
@@ -9075,7 +9778,34 @@ function render(dt){
  }
  let eye,look;
  cam.fov=36;
- if(m===1){
+ if(m===40){
+   eye=aim(.86,1.83,5.7);look=aim(.24,1.34,0);cam.fov=33;
+ }else if(m===38){
+   eye=aim(-2.45+sin(elapsed*.7)*1.9,1.94+.035*sin(elapsed*9),9.1);look=aim(.3,1.22,0);cam.fov=29
+ }else if(m===39){
+   eye=aim(2.3,.54,6.4);look=aim(.12,1.21,0);cam.fov=33
+ }else if(m===30){
+   const a=pos(D),v=Math.min(1,intro/.54);
+   eye=V(...local(a,30-20*v,36-16*v,30-12*v));look=V(...local(a,1.5,1,0));cam.fov=44-7*v;
+ }else if(m===31){
+   const a=pos(D*(1-pr));
+   eye=V(...local(a,15,4.8,10.7));look=V(...local(a,-2,1.15,0));cam.fov=39;
+ }else if(m===32||m===33){
+   const a=pos(rem);
+   eye=V(...local(a,m===32?10:-6,m===32?10:7.8,18));
+   look=V(...local(a,m===32?-3:-4,1.1,0));cam.fov=m===32?35:26;
+ }else if(m===34){
+   const a=pos(rem-100);
+   eye=V(...local(a,2,4.8,5.9));look=V(...local(pos(rem),-2,1.15,0));cam.fov=34
+ }else if(m===36){
+   eye=aim(2.9,3,11);look=aim(.05,1.27,0);
+   const rival=runners[ids[1]]?.root.position;
+   if(rival&&rival.distanceTo(fp)<9)look.lerp(V(rival.x,1.15,rival.z),.33);
+   cam.fov=29;
+ }else if(m===37){
+   eye=aim(4.9,2.65,7.2);look=aim(.13,1.38,0);cam.fov=26;
+ }else if(m===1){
+
    let pressure=0;
    for(const other of runners){
      if(other===h)continue;
@@ -9125,8 +9855,8 @@ function render(dt){
    const k=1-Math.exp(-Math.max(.01,dt)*(followIndex===which?42:17));
    cam.position.lerp(eye,k);pan.lerp(look,k);
  }
- shot=m;followIndex=which;cam.lookAt(pan);
- drizzle(fp.x,fp.z);cam.updateProjectionMatrix();sky.position.copy(cam.position);
+ if(cam.aspect<1.5&&[30,31,32,33,34,36,37,38,39,40,5].includes(m))cam.fov*=1.18;shot=m;followIndex=which;cam.lookAt(pan);
+ R.tv.cameraDistance=cam.position.distanceTo(fp);drizzle(fp.x,fp.z);cam.updateProjectionMatrix();sky.position.copy(cam.position);
  let camera=cam;
  if(R.lens){
    const top=ids.slice(0,2).map(i=>runners[i].root.position.z);
@@ -9140,12 +9870,13 @@ function render(dt){
  for(const horse of runners)if(horse.rig){
   bounds.center.copy(horse.root.position);bounds.center.y=1.2;
   horse.rig.visible=viewVolume.intersectsSphere(bounds);
-  const close=cam.position.distanceToSquared(bounds.center)<42*42;
+  const close=cam.position.distanceToSquared(bounds.center)<[13,26,42,65][grade]**2;
   for(const shade of horse.shadows)shade.visible=close;
  }
  if(!R.lens)adaptResolution();
- rail.visible=frontStand.visible=hedges.visible=!R.lens;
- renderer.render(scene,camera);
+ rail.visible=hedges.visible=!R.lens&&![38,39,40].includes(m);frontStand.visible=!R.lens;
+ if(m===40)gate.visible=false;
+ renderer.render(scene,camera);paintTV(xs,ids,elapsed,rem,active);
  const pt=fp.clone().add(V(0,2.53,0)).project(cam);
  badge.style.display=active&&(m===3||m===4)&&Math.abs(pt.x)<.9&&pt.y<.86?'block':'none';
  badge.style.left=Math.min(83,Math.max(17,50+pt.x*49))+'%';badge.style.top=Math.min(81,Math.max(13,50-pt.y*48))+'%';
@@ -9161,7 +9892,7 @@ function render(dt){
  if(R.phase==='done'&&(R.confT<2.5||replay))$('banner3d').style.display='none';
 }
 $('tvMark').innerHTML=stock?'VELİEFENDİ <b>3D PRO</b>':'VELİEFENDİ <b>3D</b>';
-R.T={scene,renderer,render,pro:!!stock};
+R.T={scene,renderer,render,fit,pro:!!stock};
 if(!stock){
  const owner=R,current=R.T;
  const applyStock=()=>window.racingReady?.then(()=>{
@@ -9941,8 +10672,14 @@ function raceFrame(now,owner=R){
       R.runout+=dtRaw;
       recordStretch(dtRaw);
     }
-    if(R.showBoard&&(R.mode!=='3d'||R.runout>=3.5)){
-      const show=R.showBoard;R.showBoard=null;show();
+    if(R.showBoard&&(R.mode!=='3d'||R.runout>=(R.tv?.walk||3.5))){
+      const show=R.showBoard;R.showBoard=null;
+      if(R.T&&R.mode==='3d'&&R.tv.film.length>1){
+        R.board=show;R.confT=0;
+        if(raceUI('autoShow').checked)playShow();else endShow();
+        return
+      }
+      tvScreen(false);show();
     }
     /* konfeti fiziği */
     R.conf.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.06;p.rot+=p.vr;});
@@ -10201,6 +10938,8 @@ raceUI('liveOrder').onclick=e=>{
  if(+raceUI('raceCam').value===0)raceUI('raceCam').value='1';raceUI('chooseHorse').value=R.runners.findIndex(u=>u.lane===Number(el.querySelector('.no').textContent)-1);
 };
 function backFromRace(){
+  wipeShow();
+  tvScreen(false);
   broadcast.stop();clearLens();
   clearTimeout(window._resT);
   document.getElementById("preOdds").style.display="none";
@@ -11231,11 +11970,11 @@ function mobMenu(ac){const a=(ac===undefined)?!document.body.classList.contains(
   const b=document.getElementById("mobMenuBtn");if(b){b.textContent=a?"Menüyü kapat":"Menü";b.setAttribute("aria-expanded",a?"true":"false");}}
 window.mobMenu=mobMenu;
 if(typeof showTab==="function"){const _st2=showTab;window.showTab=function(){const r=_st2.apply(this,arguments);try{mobMenu(false);}catch(e){}return r;};}
-window.hero=hero; /* online yoklama (kim bekleniyor satırı) bu bloğun dışından çağırır */
+window.hero=hero;window.loadRaceMedia=yarisDosyalari; /* online yoklama (kim bekleniyor satırı) bu bloğun dışından çağırır */
 /* büyük yarış dosyaları (at modeli 1,2 MB, hipodrom sesi 0,3 MB, spiker 0,6 MB) ana menüyü bekletmesin:
    kariyer ekranı açılınca 1,5 sn sonra arka planda, koşu ekranı açılınca beklemeden istenir */
 function yarisDosyalari(){if(window.__yd)return;window.__yd=1;
-  [["raceStockFile","./race-horse-v1.js"],["trackAudio","./hipodrom-ses-v1.js"],["spikerFile","./spiker-v1.js"]].forEach(d=>{const e=document.getElementById(d[0]);if(e&&!e.getAttribute("src")){e.async=true;e.src=d[1];}});}
+  [["raceStockFile","./race-horse-v1.js"],["trackAudio","./hipodrom-ses-v1.js"],["spikerFile","./spiker-v4.js"]].forEach(d=>{const e=document.getElementById(d[0]);if(e&&!e.getAttribute("src")){e.async=true;e.src=d[1];}});}
 if(typeof show==="function"){const _sh=show;window.show=function(id){const r=_sh.apply(this,arguments);document.body.classList.toggle("inGame",id==="scrGame"||id==="scrRace");if(id==="scrGame"){hero();setTimeout(yarisDosyalari,1500);}else if(id==="scrRace")yarisDosyalari();else if(id==="scrSaves")fotoMenu();try{olHaberCiz();}catch(e){}return r;};}
 if(typeof showHorse==="function"){const _sp=showHorse;window.showHorse=function(){const r=_sp.apply(this,arguments);try{document.getElementById("hbTitle").textContent="At profili";}catch(e){}return r;};}
 /* Arka plan artık fotoğraf. Çizim manzaraya dönmek için: apply(); */

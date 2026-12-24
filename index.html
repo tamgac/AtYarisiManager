@@ -4359,7 +4359,7 @@ function lineDecisions(now){
    const other=Math.max(...R.runners.filter(h=>h!==winner).map(h=>h.lineAt!=null?1+(t-h.lineAt)*h.lineSpeed/R.race.dist:h.beforeX+(h.x-h.beforeX)*Math.min(1,Math.max(0,(t-R.trackTime)/(R.frameDt||.01)))));
    R.margin=Math.max(.000001,1-other);
    R.closeLine=R.mode==='3d'&&R.margin*R.race.dist<4.8;
-   if(R.closeLine){raceUI('liveOrder').style.visibility='hidden';broadcast.stop();broadcast.call('Foto finiş!',1.1,true)}
+   if(R.closeLine){raceUI('liveOrder').style.visibility='hidden';broadcast.stop();broadcast.call('Foto finiş! Kararı varış hakemleri verecek.',1.1,true)}
  }
  if(R.order.length>=2)R.slow=1;
 }
@@ -4570,7 +4570,7 @@ const broadcast=(()=>{
   if(!force&&spoken&&synth.speaking)return;
   silence();
   try{
-   const q=spoken=new SpeechSynthesisUtterance(line);q.lang='tr-TR';q.voice=voice;q.rate=rate;q.volume=.95;
+   const q=spoken=new SpeechSynthesisUtterance(line);q.lang='tr-TR';q.voice=voice;q.rate=rate;q.pitch=rate>=1.25?1.09:rate<=1.13?.96:1;q.volume=.95;
    q.onend=q.onerror=()=>{if(spoken===q)spoken=null};
    synth.speak(q);
   }catch{spoken=null}
@@ -4600,13 +4600,30 @@ const broadcast=(()=>{
   }
   if(!r.callStage){r.callStage=1;r.callAt=now;r.called=lead.h;call('Start verildi ve koşu başladı!',1.19,true);return}
   if(r.order.length||!second)return;
+  const rank=sorted.map(u=>u.h);
+  if(!r.rankStamp||now-r.rankStamp>1450){
+    const old=r.voiceRanks;
+    r.mover=old&&sorted.slice(1,4).find((u,i)=>old.indexOf(u.h)-(i+1)>=3);
+    r.rankStamp=now;r.voiceRanks=rank;
+  }
   let line='',stage=r.callStage;
-  if(left<190&&stage<5){line=gap<6?name(lead)+' ve '+name(second)+' başa baş!':name(lead)+' önde!';stage=5}
-  else if(left<r.course.home&&stage<4){line=gap<12?name(second)+' bastırıyor!':name(lead)+' düzlüğe lider çıktı!';stage=4}
-  else if(left<630&&stage<3){line='Son altı yüz! '+name(lead)+' lider!';stage=3}
-  else if(lead.x>.17&&stage<2){line=name(lead)+' liderliği aldı!';stage=2}
-  else if(lead.h!==r.called&&left>230&&now-r.callAt>2200){line=name(lead)+' öne geçti!'}
-  if(line&&(now-r.callAt>1350||stage===5)&&(!(fast>1.5)||stage===5)){
+  if(left<195&&stage<5){
+    line=gap<5?name(lead)+' ve '+name(second)+' başa baş!':name(lead)+' önde!';stage=5
+  }else if(left<r.course.home&&stage<4&&!r.course.short){
+    line='Safkanlar son düzlüğe çıktı!';stage=4
+  }else if(left<615&&stage<3){
+    line='Son altı yüz metre!';stage=3
+  }else if(lead.x>.17&&stage<2){
+    line=(lead.lane+1)+' numaralı '+name(lead)+' lider.';stage=2
+  }else if(left>235&&now-r.callAt>2200){
+    if(lead.h!==r.called)line=name(lead)+' öne geçti!';
+    else if(r.mover&&sorted.indexOf(r.mover)>0&&sorted.indexOf(r.mover)<4){
+      line=name(r.mover)+' atak yapıyor!';r.mover=null
+    }else if(now-r.callAt>3400){
+      line=gap<5?name(lead)+' ve '+name(second)+' başa baş!':name(lead)+' liderliğini koruyor.';
+    }
+  }
+  if(line&&(now-r.callAt>1650||stage===5)&&(!(fast>1.5)||stage===5)){
     r.callStage=stage;r.callAt=now;r.called=lead.h;call(line,stage>=4?1.26:1.13,stage===5);
   }
  }
@@ -4619,7 +4636,7 @@ const broadcast=(()=>{
  raceUI('trackAudio').addEventListener('load',()=>{if(R&&!MUTE)unlock()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
  voices();
- return {tick,stop,reset,toggle,unlock,cue,call,victory,hasBed:()=>!!buffer};
+ return {tick,stop,reset,toggle,unlock,cue,call,victory,active:()=>enabled,hasBed:()=>!!buffer};
 })();
 
 function toggleMute(){MUTE=!MUTE;if(MUTE)broadcast.stop();else broadcast.unlock();document.getElementById("btnMute").textContent=MUTE?"🔇":"🔊";}
@@ -6059,6 +6076,8 @@ function raceFrame(now,owner=R){
     /* anlık anons */
     const lead=sorted[0],pr=lead.x;
     const myBest=sorted.findIndex(u=>u.mine);
+    const liveBooth=R.mode==='3d'&&broadcast.active();
+    if(!liveBooth){
     if(pr>0.24&&R.lastC<1){R.lastC=1;setComment("İlk çeyrekte önde <b>"+HORSES[lead.h][0]+"</b>!"+(sorted[1]?" Hemen arkasında "+HORSES[sorted[1].h][0]+".":""));}
     else if(pr>0.5&&R.lastC<2){R.lastC=2;setComment("Yarı mesafeyi geçtik — <b>"+HORSES[lead.h][0]+"</b> ile "+HORSES[sorted[1].h][0]+" başa baş!"+(myBest>=0&&myBest<3?" Senin at öndekiler arasında! 👀":""));}
     else if((1-pr)*R.race.dist<600&&R.lastC<3&&R.race.dist>600){R.lastC=3;setComment("Son 600'e girerken <b>"+HORSES[lead.h][0]+"</b> öne çıkıyor!"+(sorted[1]&&(sorted[0].x-sorted[1].x)<0.01?" Ama "+HORSES[sorted[1].h][0]+" pes etmiyor!":""));}
@@ -6089,10 +6108,11 @@ function raceFrame(now,owner=R){
       R.lastRanks={};R.runners.forEach(u=>{R.lastRanks[u.lane]=sorted.indexOf(u);});
       R.rankT=now;
     }
+    }
     /* foto finiş: son metrelerde burun buruna → yavaş çekim */
     if(!R.photo&&sorted[0].x>0.9&&sorted[0].x<1&&sorted[1]&&(sorted[0].x-sorted[1].x)<0.010){
       R.photo=true;R.slow=0.35;
-      setComment("📸 <b>FOTO FİNİŞ!</b> Burun buruna geliyorlar!");
+      if(!liveBooth)setComment("Son metrelerde mücadele sürüyor!");
     }
     /* ilk 5 bittiyse (ya da ilk bitişten 6 sn geçtiyse) kalanları sonuçlandır */
     if(!allDone&&R.order.length){

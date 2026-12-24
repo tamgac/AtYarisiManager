@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#0a0f1b">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0f1b">
 <title>At Sahibi Menajeri — Mobil</title>
 <style>
 /* ===== Championship Manager 03/04 teması ===== */
 :root{--navy:#28395a;--navy2:#1e2c47;--navyL:#3a4f78;--cream:#e9e5d9;--cream2:#f2efe6;--row:#e2ddcd;--line:#b8b2a0;--ink:#1c1c1c;--dim:#6b6558;--gold:#c8a23c;--green:#2e7d32;--red:#b03a2e;--white:#f5f3ec;}
 *{box-sizing:border-box;margin:0;padding:0;font-family:Tahoma,Verdana,'Segoe UI',sans-serif;}
-body{background:var(--navy2);color:var(--ink);min-height:100vh;font-size:12px;}
+body{background:var(--navy2);color:var(--ink);min-height:100vh;min-height:100dvh;font-size:12px;}
 h1,h2,h3{font-weight:700;}
 button{cursor:pointer;border:1px solid #8d8878;border-radius:2px;padding:5px 12px;font-size:12px;background:linear-gradient(#f5f3ec,#d9d4c3);color:var(--ink);font-weight:700;font-family:inherit;}
 button:hover{background:linear-gradient(#fff,#e6e1d0);}
@@ -47,7 +49,7 @@ input,select{background:#fff;border:1px solid var(--line);color:var(--ink);borde
 #topbar .stName{color:var(--gold);font-weight:700;font-size:15px;letter-spacing:.5px;}
 #topbar .info{display:flex;gap:16px;font-size:12px;flex-wrap:wrap;align-items:center;}
 #topbar .money{color:#8fd694;font-weight:700;}
-#cmLayout{display:flex;min-height:calc(100vh - 44px);}
+#cmLayout{display:flex;min-height:calc(100vh - 44px);min-height:calc(100dvh - 44px);}
 #sidebar{width:200px;background:var(--navy);border-right:2px solid var(--navy2);display:flex;flex-direction:column;flex-shrink:0;}
 #sidebar .menuTitle{background:var(--navy2);color:var(--gold);font-size:10px;letter-spacing:1px;padding:7px 12px;text-transform:uppercase;}
 #sidebar button.mi{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--navy2);color:var(--white);padding:9px 14px;font-size:12px;font-weight:400;border-radius:0;}
@@ -293,6 +295,36 @@ details.kadro[open]>summary::before{transform:rotate(45deg)}details.kadro>summar
 @media(max-width:800px){#olHaber{left:10px;right:10px;width:auto}}
 
 .olHbUyari{box-shadow:inset 5px 0 0 #f0b429}
+
+/* --- telefon düzeni: sayfa yana taşmasın, yazı kutusuna dokununca ekran büyümesin, menü yer kaplamasın --- */
+#mobMenuBtn{display:none}.mobSat{display:none}
+@media(max-width:700px){
+ #cmLayout{min-width:0}#content{overflow-x:hidden;min-width:0;max-width:100vw}#tabContent{min-width:0}
+ .card{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+ #tabContent td,#tabContent th{padding:6px 4px}
+ .mobSat{display:block}
+ .tAhir td:nth-child(2),.tAhir th:nth-child(2),.tAhir td:nth-child(3),.tAhir th:nth-child(3),.tAhir td:nth-child(4),.tAhir th:nth-child(4),.tAhir td:nth-child(8),.tAhir th:nth-child(8),.tAhir td:nth-child(9),.tAhir th:nth-child(9){display:none}
+ .tPazar td:nth-child(2),.tPazar th:nth-child(2),.tPazar td:nth-child(3),.tPazar th:nth-child(3),.tPazar td:nth-child(4),.tPazar th:nth-child(4),.tPazar td:nth-child(6),.tPazar th:nth-child(6){display:none}
+ .tJokey td:nth-child(3),.tJokey th:nth-child(3),.tJokey td:nth-child(5),.tJokey th:nth-child(5),.tJokey td:nth-child(6),.tJokey th:nth-child(6),.tJokey td:nth-child(7),.tJokey th:nth-child(7),.tJokey td:nth-child(8),.tJokey th:nth-child(8),.tJokey td:nth-child(10),.tJokey th:nth-child(10){display:none}
+ .tTakvim td:nth-child(3),.tTakvim th:nth-child(3){display:none}
+ .tAhir .hpbar,.tPazar .hpbar{width:46px}
+ .tAhir td:nth-child(10),.tAhir th:nth-child(10){display:none} /* satış at profilinde */
+ #tabContent table{font-size:11.5px}#tabContent td button,#tabContent td .trainBtn{padding:6px 7px;font-size:11px}
+ .tAhir button,.tPazar button,.tJokey button{padding:6px 8px}
+ #mktQ{width:100%!important;margin:6px 0 0!important}
+ #mobMenuBtn{display:inline-block;background:#fbfbf8;color:#12161d;border:0;border-radius:0;padding:7px 14px;font-weight:700;font-size:13px}
+ body:not(.menuAcik) #sidebar{display:none}
+ #preOdds{display:none!important} /* aynı tablo hemen altta var; küçük ekranda koşu görüntüsünü kapatıyordu */
+ #scrRace select{max-width:100%}
+}
+
+/* --- dokunmatik cihaz tabanı (telefon ve tablet) --- */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%} /* dokununca gri parlama ve yatayda yazı şişmesi olmasın */
+html,body{overscroll-behavior:none} /* aşağı çekince sayfa yenilenmesin: koşu ya da kayıt ortasında oyunu baştan yüklüyordu */
+button,a,select,summary,.mi,.saveCard,tr[onclick],.eligBadge{touch-action:manipulation} /* çift dokunma beklemesi olmasın */
+button,.mi,summary,.eligBadge{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none} /* basılı tutunca düğme yazısı seçilmesin */
+button:active,.mi:active,.saveCard:active,summary:active{filter:brightness(.85)} /* parmak değdiği anda tepki */
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}} /* 16 punto altı kutuya dokununca iPhone ekranı büyütüp öyle bırakıyor */
 </style>
 </head>
 <body>
@@ -328,11 +360,6 @@ details.kadro[open]>summary::before{transform:rotate(45deg)}details.kadro>summar
 <canvas id="guideMap" width="1050" height="418"></canvas>
 <div class="stat" id="stat"></div><p id="explain"></p>
 <p style="margin:9px 0 16px">Ölçek ve virajlar yaklaşık oyun değerleridir. Metreler finişe kalan mesafedir. Deneme mesafeleri resmî yarış programıyla sınırlı değildir. <a id="source" target="_blank" rel="noopener noreferrer">TJK pist krokisi ↗</a></p>
-<section style="border:1px solid #375467;border-radius:10px;padding:12px;margin:10px 0;background:#102a39">
-<label for="voicePick" style="font:bold 12px Arial;color:#ffda77;display:block;margin-bottom:7px">YARIŞ SPİKERİ</label>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><select id="voicePick" style="flex:1;min-width:150px"></select>
-<button type="button" style="background:#195c59;color:white" onclick="broadcast.preview()">▶ Sesi dinle</button></div>
-<p id="voiceHint" aria-live="polite" style="margin-top:7px"></p></section>
 <button onclick="previewCourse()" style="width:100%;background:#e9ca75;color:#102535;font-size:15px">▶ &nbsp; Deneme koşusunu izle</button>
 <button style="width:100%;margin-top:6px" onclick="previewCourse(true)">Fotofiniş denemesi · Kurgulu koşu</button>
 <p style="text-align:center;margin-top:8px">Kariyerin ve bakiyen değişmez.</p><p style="font-size:11px;text-align:center">3D at modeli · <a href="https://vinish.dev/free-3d-models/horses" target="_blank" rel="noopener">Race Horse / vinish.dev</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · Geometri ve dokular sadeleştirildi, renkler ve yarış ekipmanı uyarlandı.</p>
@@ -402,6 +429,7 @@ details.kadro[open]>summary::before{transform:rotate(45deg)}details.kadro>summar
       <span class="money" id="tbMoney"></span>
       <span id="tbHorses"></span>
     </div>
+    <button id="mobMenuBtn" onclick="mobMenu()" aria-expanded="false" aria-controls="sidebar">Menü</button>
   </div>
   <div id="cmLayout">
     <div id="sidebar">
@@ -6118,7 +6146,7 @@ function viewCalendar(){
     }
     html+='</div>';
   });
-  html+='</div><div class="card"><h3>Büyük Koşular</h3><table><tr><th>Tarih</th><th>Koşu</th><th>Irk</th><th>Mesafe</th><th>İkramiye</th><th>Pist</th></tr>'
+  html+='</div><div class="card"><h3>Büyük Koşular</h3><table class="tTakvim"><tr><th>Tarih</th><th>Koşu</th><th>Irk</th><th>Mesafe</th><th>İkramiye</th><th>Pist</th></tr>'
     +NAMED.map(n=>'<tr'+(n[0]<G.day?' style="opacity:.5"':'')+'><td>'+dateStr(n[0])+'</td><td class="named">⭐ '+n[1]+'</td><td>'+(n[2]==="A"?"Arap":"İngiliz")+'</td><td>'+n[4]+'m</td><td>'+fmt(nPurse(n))+'</td><td>'+TRACKS[n[6]]+'</td></tr>').join('')+'</table></div>'
   +'<div class="card"><h3>🔨 Canlı Açık Artırma Müzayedeleri</h3><p class="muted" style="margin:4px 0 8px">Seçkin safkanlar canlı müzayedede satılır — diğer at sahipleriyle kızışan tekliflerle yarışırsın (temsili müzayede).</p>'
     +'<table><tr><th>Tarih</th><th>Müzayede</th><th>Durum</th></tr>'
@@ -6167,7 +6195,7 @@ function viewJockeys(){
     .sort((a,b)=>b.s.w-a.s.w||b.s.earn-a.s.earn||b.j[4]-a.j[4]);
   let html='<div class="card"><h3>Jokeyler — '+G.year+' Sezonu</h3>'
     +'<p class="muted" style="margin:4px 0 8px">Sezonluk kazanç = binicilik ücretleri + kazandığı koşuların ikramiyesinden %5 pay. Kariyer istatistikleri gerçek TJK verisidir.<br>Ap. = apranti (çırak jokey): gerçek TJK kuralındaki kilo indirimi avantajını taşır, ucuzdur ama tecrübesizdir'+(G.y0===2008?' — 2008 aprantileri gerçek isimlerdir':' (isimler temsili)')+'.</p>'
-    +'<table><tr><th>#</th><th>Jokey</th><th>Prestij</th><th>Kariyer %1</th><th>Koşu</th><th>1.</th><th>2.</th><th>3.</th><th>Sezon %1</th><th>Sezon Kazancı</th><th>Ücret</th><th></th></tr>'
+    +'<table class="tJokey"><tr><th>#</th><th>Jokey</th><th>Prestij</th><th>Kariyer %1</th><th>Koşu</th><th>1.</th><th>2.</th><th>3.</th><th>Sezon %1</th><th>Sezon Kazancı</th><th>Ücret</th><th></th></tr>'
     +list.map((o,i)=>{
       const pct=o.s.rides?Math.round(o.s.w/o.s.rides*100):0;
       const mine=G.cJockey===o.k,rap=jRaporlu(o.k),hot=jHot(o.k);
@@ -6512,9 +6540,9 @@ function viewStable(){
         :"<span class='muted'>bugün uygun koşu yok</span>");
     const sp=srfPref(i);
     const grTxt=gearOf(i).length?" · 🎽 "+gearOf(i).map(k=>GEAR[k].ad).join(", "):"";
-    return "<tr><td>"+hLink(i)+(h[6]?"<br><span style='font-size:10px;color:#8a6d1d'>🏆 "+h[6]+"</span>":"")+"<br><span class='muted'>ideal "+idealDist(i)+"m · "+(sp===0?"çim sever":sp===1?"kum sever":"her pist")+" · "+styleName(i)+grTxt+"</span><br>"+uygunTxt+"</td><td>"+breedBadge(h[1])+"</td><td>"+h[2]+"</td><td>"+ageOf(i)+"</td><td>"+hpBar(hpOf(i))+((G.dev&&G.dev[i]>0)?" <span class='gTxt'>▲</span>":(G.dev&&G.dev[i]<0)?" <span class='rTxt'>▼</span>":"")+"</td><td>%"+s.cond+"</td><td>"+(s.form>=0?"+":"")+s.form+"</td><td>"+s.st.runs+" koşu / "+s.st.w+" G / "+s.st.p+" T</td><td>"+fmt(s.st.earn)+"</td><td><button class='sec' onclick='sellHorse("+i+")'>Sat "+fmt(horsePrice(i)*0.65)+"</button></td></tr>";
+    return "<tr><td>"+hLink(i)+(h[6]?"<br><span style='font-size:10px;color:#8a6d1d'>🏆 "+h[6]+"</span>":"")+"<br><span class='muted'>ideal "+idealDist(i)+"m · "+(sp===0?"çim sever":sp===1?"kum sever":"her pist")+" · "+styleName(i)+grTxt+"</span><span class='mobSat muted'>"+(h[1]==="A"?"Arap":"İngiliz")+", "+(h[2]==="E"?"erkek":"dişi")+", "+ageOf(i)+" yaş, "+s.st.runs+" koşu "+s.st.w+" galibiyet, kazanç "+fmt(s.st.earn)+"</span><br>"+uygunTxt+"</td><td>"+breedBadge(h[1])+"</td><td>"+h[2]+"</td><td>"+ageOf(i)+"</td><td>"+hpBar(hpOf(i))+((G.dev&&G.dev[i]>0)?" <span class='gTxt'>▲</span>":(G.dev&&G.dev[i]<0)?" <span class='rTxt'>▼</span>":"")+"</td><td>%"+s.cond+"</td><td>"+(s.form>=0?"+":"")+s.form+"</td><td>"+s.st.runs+" koşu / "+s.st.w+" G / "+s.st.p+" T</td><td>"+fmt(s.st.earn)+"</td><td><button class='sec' onclick='sellHorse("+i+")'>Sat "+fmt(horsePrice(i)*0.65)+"</button></td></tr>";
   }).join("");
-  let html=barnHtml()+'<div class="card"><h3 style="margin-bottom:8px">Ahırım — günlük bakım: '+fmt(UPKEEP)+'/at</h3><table><tr><th>At</th><th>Irk</th><th>C</th><th>Yaş</th><th>Güç</th><th>Kondisyon</th><th>Form</th><th>Kariyer</th><th>Kazanç</th><th></th></tr>'+rows+'</table><p class="muted" style="margin-top:8px">Kondisyon her koşudan sonra düşer, dinlenen at her gün biraz toparlar. Yeşil ✔ işareti atın bugünkü programda girebileceği koşuları gösterir.</p></div>';
+  let html=barnHtml()+'<div class="card"><h3 style="margin-bottom:8px">Ahırım — günlük bakım: '+fmt(UPKEEP)+'/at</h3><table class="tAhir"><tr><th>At</th><th>Irk</th><th>C</th><th>Yaş</th><th>Güç</th><th>Kondisyon</th><th>Form</th><th>Kariyer</th><th>Kazanç</th><th></th></tr>'+rows+'</table><p class="muted" style="margin-top:8px">Kondisyon her koşudan sonra düşer, dinlenen at her gün biraz toparlar. Yeşil ✔ işareti atın bugünkü programda girebileceği koşuları gösterir.</p></div>';
   html+=studFarmHtml();
   return html;
 }
@@ -6538,10 +6566,10 @@ function viewMarket(){
     .sort((a,b)=>{const x=key(a),y=key(b);return (x<y?-1:x>y?1:0)*MKT_SORT.d;});
   let rows=list.slice(0,MKT_LIM).map(i=>{
     const h=HORSES[i],p=horsePrice(i);
-    return "<tr><td>"+hLink(i)+(h[6]?"<br><span style='color:#8a6d1d;font-size:10px'>🏆 "+h[6]+"</span>":"")+"</td><td>"+breedBadge(h[1])+"</td><td>"+h[2]+"</td><td>"+ageOf(i)+"</td><td>"+hpBar(hpOf(i))+((G.dev&&G.dev[i]>0)?" <span class='gTxt'>▲"+G.dev[i]+"</span>":"")+"</td><td class='muted'>"+h[5]+"</td><td><b>"+fmt(p)+"</b></td><td><button "+(G.money<p?"disabled":"")+" onclick='buyHorse("+i+")'>Satın Al</button></td></tr>";
+    return "<tr><td>"+hLink(i)+(h[6]?"<br><span style='color:#8a6d1d;font-size:10px'>🏆 "+h[6]+"</span>":"")+"<span class='mobSat muted'>"+(h[1]==="A"?"Arap":"İngiliz")+", "+(h[2]==="E"?"erkek":"dişi")+", "+ageOf(i)+" yaş, sahibi "+h[5]+"</span></td><td>"+breedBadge(h[1])+"</td><td>"+h[2]+"</td><td>"+ageOf(i)+"</td><td>"+hpBar(hpOf(i))+((G.dev&&G.dev[i]>0)?" <span class='gTxt'>▲"+G.dev[i]+"</span>":"")+"</td><td class='muted'>"+h[5]+"</td><td><b>"+fmt(p)+"</b></td><td><button "+(G.money<p?"disabled":"")+" onclick='buyHorse("+i+")'>Satın Al</button></td></tr>";
   }).join("");
   const th=(k,ad)=>'<th style="cursor:pointer" onclick="mktSort(\''+k+'\')" title="Sıralamak için tıkla">'+ad+(MKT_SORT.k===k?(MKT_SORT.d===1?" ▲":" ▼"):"")+'</th>';
-  return '<div class="card"><h3 style="margin-bottom:8px">At Pazarı — '+list.length+' gerçek safkan</h3><p style="margin-bottom:8px"><button class="sec" onclick="mktFit()">'+(fit?'✓ Yalnızca bütçeme uyanlar gösteriliyor ('+list.length+' / '+all.length+') — tümünü göster':'Yalnızca bütçeme uyanları göster')+'</button> <input id="mktQ" placeholder="At ya da sahip adı ara" value="'+MKT_Q.replace(/"/g,"")+'" style="width:210px;margin-left:6px" onkeydown="if(event.key===\'Enter\')mktAra(this.value)"> <button class="sec" onclick="mktAra(document.getElementById(\'mktQ\').value)">Ara</button>'+(MKT_Q?' <button class="sec" onclick="mktAra(\'\')">Aramayı temizle</button>':'')+'</p><p class="muted" style="margin-bottom:8px">Adın altındaki satır, atın gerçek hayatta kazandığı önemli koşu derecesini gösterir. Sütun başlıklarına tıklayarak sıralayabilirsin.</p><table><tr>'+th("ad","At")+'<th>Irk</th><th>C</th>'+th("yas","Yaş")+th("hp","Güç")+'<th>Gerçek Sahibi</th>'+th("fiyat","Fiyat")+'<th></th></tr>'+rows+'</table>'+(list.length>MKT_LIM?'<p style="text-align:center;margin-top:10px"><button class="sec" onclick="mktDaha()">Daha fazla göster ('+Math.min(MKT_LIM,list.length)+' / '+list.length+')</button></p>':'')+'</div>';
+  return '<div class="card"><h3 style="margin-bottom:8px">At Pazarı — '+list.length+' gerçek safkan</h3><p style="margin-bottom:8px"><button class="sec" onclick="mktFit()">'+(fit?'✓ Yalnızca bütçeme uyanlar gösteriliyor ('+list.length+' / '+all.length+') — tümünü göster':'Yalnızca bütçeme uyanları göster')+'</button> <input id="mktQ" placeholder="At ya da sahip adı ara" value="'+MKT_Q.replace(/"/g,"")+'" style="width:210px;margin-left:6px" onkeydown="if(event.key===\'Enter\')mktAra(this.value)"> <button class="sec" onclick="mktAra(document.getElementById(\'mktQ\').value)">Ara</button>'+(MKT_Q?' <button class="sec" onclick="mktAra(\'\')">Aramayı temizle</button>':'')+'</p><p class="muted" style="margin-bottom:8px">Adın altındaki satır, atın gerçek hayatta kazandığı önemli koşu derecesini gösterir. Sütun başlıklarına tıklayarak sıralayabilirsin.</p><table class="tPazar"><tr>'+th("ad","At")+'<th>Irk</th><th>C</th>'+th("yas","Yaş")+th("hp","Güç")+'<th>Gerçek Sahibi</th>'+th("fiyat","Fiyat")+'<th></th></tr>'+rows+'</table>'+(list.length>MKT_LIM?'<p style="text-align:center;margin-top:10px"><button class="sec" onclick="mktDaha()">Daha fazla göster ('+Math.min(MKT_LIM,list.length)+' / '+list.length+')</button></p>':'')+'</div>';
 }
 /* ============ 🧭 YENİ OYUNCU REHBERİ (karşılama + ilk adımlar) ============ */
 function starterPicks(){
@@ -8071,7 +8099,7 @@ function lineDecisions(now){
    const other=Math.max(...R.runners.filter(h=>h!==winner).map(h=>h.lineAt!=null?1+(t-h.lineAt)*h.lineSpeed/R.race.dist:h.beforeX+(h.x-h.beforeX)*Math.min(1,Math.max(0,(t-R.trackTime)/(R.frameDt||.01)))));
    R.margin=Math.max(.000001,1-other);
    R.closeLine=R.mode==='3d'&&R.margin*R.race.dist<4.8;
-   if(R.closeLine){raceUI('liveOrder').style.visibility='hidden';broadcast.finishCall('Foto finiş! Kararı hakemler verecek.',15)}
+   if(R.closeLine){raceUI('liveOrder').style.visibility='hidden';broadcast.stop();broadcast.call('Foto finiş! Kararı varış hakemleri verecek.',1.1,true)}
  }
  if(R.order.length>=2)R.slow=1;
 }
@@ -8165,7 +8193,7 @@ function openGuide(){
   TRACKS.forEach((name,i)=>c.add(new Option(name,i)));
   for(let n=800;n<=2800;n+=100)d.add(new Option(n+' m',n));d.value='1400';
  }
- mapGuide();raceUI('guide').showModal();window.loadRaceMedia?.();broadcast.reset()
+ mapGuide();raceUI('guide').showModal();
 }
 function mapGuide(){
  const $=raceUI,id=+$('gc').value,s=$('gs'),dist=+$('gd').value;
@@ -8247,81 +8275,36 @@ const broadcast=(()=>{
  let enabled=true,voice=null,synth=null,spoken=null,loop=[],buffer=null,decoding=false;
  try{synth=window.speechSynthesis;enabled=localStorage.getItem('aty.voice')!=='off'}catch{}
  let pack=null,playing=null,loading=false;
- const lines=["Start verildi ve koşu başladı!","Toplu bir çıkış oldu.","Sekiz numaralı Aladağlar önde.","Altı numaralı Giz öne geçti!","Giz liderliğini sürdürüyor.","Aladağlar liderliği aldı!","Son sekiz yüz metre.","Son altı yüz metre!","Son viraj dönülüyor.","Safkanlar son düzlüğe çıktı!","Giz geliyor!","Aladağlar geliyor!","Son iki yüz!","Giz ve Aladağlar başa baş!","İki safkan burun buruna!","Foto finiş! Kararı hakemler verecek.","Aladağlar kazandı!","Giz kazandı!","Ve koşu sona erdi."];
- const cuts=[[0.0, 2.2816], [2.2816, 4.5656], null, [4.5656, 6.8504], [6.8504, 9.1414], [9.1414, 11.4241], [11.4241, 13.7023], [13.7023, 15.985], [15.985, 18.2682], [18.2682, 20.5491], [20.5491, 22.8349], [22.8349, 25.1255], [25.1255, 27.4135], [27.4135, 29.6976], [29.6976, 31.9802], [31.9802, 34.5191], [34.5191, 36.8038], [36.8038, 39.0886], [39.0886, 41.3713]];
+ const calls=['Start verildi ve koşu başladı!','Son altı yüz metre!','Safkanlar son düzlüğe çıktı!','İki safkan başa baş!','Foto finiş! Kararı varış hakemleri verecek.','Son iki yüz metre!','Ve koşu sona erdi!'];
+ const cuts=[[.12,2.84],[3.99,5.65],[6.86,9.44],[10.5,12.58],[13.93,18],[19.13,20.94],[22.15,24.35]];
+ calls.push(...["Toplu bir çıkış oldu.","Startta kalan safkan var.","Lider değişti!","Öndeki safkan farkı açıyor.","Fark kapanıyor!","Gerilerden güçlü bir atak geliyor!","Son sekiz yüz metre!","Son viraj dönülüyor!","Düzlükte mücadele hızlandı!","Üç safkan yan yana!","Burun buruna geliyorlar!","Lider direniyor!","Rahat bir galibiyet!","Ve finiş çizgisi geçildi!"]);
+ cuts.push(...[[25.0, 27.3697], [27.3697, 29.7391], [29.7391, 32.1077], [32.1077, 34.4805], [34.4805, 36.8573], [36.8573, 39.1924], [39.1924, 41.5645], [41.5645, 43.9161], [43.9161, 46.2885], [46.2885, 48.6333], [48.6333, 50.9781], [50.9781, 53.3365], [53.3365, 55.6808], [55.6808, 58.0483]]);
  function recorded(i){
    const a=sfx.ctx,src=a.createBufferSource(),[from,to]=cuts[i];
    playing=src;src.buffer=pack;src.connect(a.destination);
-   src.playbackRate.value=1;
-   src.onended=()=>{src.disconnect();if(playing===src){playing=null;release()}};
+   src.playbackRate.value=i===4?1.22:i>=7?1:1.08;
+   src.onended=()=>{if(playing===src)playing=null;src.disconnect()};
    src.start(0,from,to-from);
  }
- // Select once per race. Async voice lists and delayed audio loads must not change the speaker.
- let waiting=false,locked=false,preference='studio',choices=[],after=null,watchdog=0,broken=false;
- const key=v=>v.voiceURI||v.name;
- try{preference=localStorage.getItem('aty.announcer')||'studio'}catch{}
- const picker=raceUI('voicePick'),hint=raceUI('voiceHint');
  function voices(){
-  if(!locked){
-   try{
-    choices=window.SpeechSynthesisUtterance&&synth?synth.getVoices().filter(v=>/^tr([-_]|$)/i.test(v.lang))
-      .sort((a,b)=>Number(!!b.localService)-Number(!!a.localService)):[];
-   }catch{choices=[]}
-   voice=preference==='studio'?null:choices.find(v=>key(v)===preference)||choices[0]||null;
-   picker.replaceChildren(new Option('Stüdyo · Giz ve Aladağlar','studio'),new Option('Otomatik seçim','auto'),
-     ...choices.map(v=>new Option('İsimli · '+v.name,key(v))));
-   picker.value=preference==='studio'||choices.some(v=>key(v)===preference)?preference:'auto';
-  }
+  try{voice=synth?.getVoices().filter(v=>/^tr([-_]|$)/i.test(v.lang)).sort((a,b)=>Number(b.localService)-Number(a.localService))[0]||null}catch{}
   const btn=raceUI('booth');
-  btn.textContent=enabled?(broken?'Spiker · Yazı':voice?'Spiker · İsimli':pack?'Spiker · Stüdyo':'Spiker · Yazı'):'Spiker kapalı';
+  btn.textContent=enabled?(pack?'Spiker · Stüdyo':voice?'Spiker · TR':'Spiker · Yazı'):'Spiker kapalı';
   btn.setAttribute('aria-pressed',String(enabled));
-  btn.title=voice?'Türkçe anlatım · '+voice.name:'Stüdyo kayıtları · Giz ve Aladağlar';
-  hint.textContent=broken?'Bu ses çalışmadı. Başka bir ses seçip tekrar dene.':voice?
-    voice.name+' bu cihazda tüm at adlarını okur. Telaffuzu aşağıdan dinleyebilirsin.':
-    (choices.length||preference==='studio'?'':'Bu tarayıcı Türkçe okuma sesi sunmuyor. ')+
-    'Stüdyo spikeri Giz ve Aladağlar’ı seslendirir. Diğer atların adları yazıyla görünür.';
+  btn.title=pack?'Türkçe stüdyo anonsları':voice?'Türkçe anlatımı aç veya kapat':'Türkçe sistem sesi bulunamadı. Yazılı anlatım kullanılabilir.';
  }
- function choose(){
-   stop();locked=false;broken=false;preference=picker.value;
-   try{localStorage.setItem('aty.announcer',preference)}catch{}
-   voices();unlock()
- }
- picker.addEventListener('change',choose);
- function preview(){
-   if(MUTE){hint.textContent='Ses kapalı. Denemek için oyun sesini aç.';return}
-   stop();locked=false;broken=false;voices();unlock();
-   if(!voice&&!pack){waiting=true;hint.textContent='Stüdyo kaydı yükleniyor…';return}
-   call('Giz ve Aladağlar başa baş!',1.15,true,13,true)
- }
- function release(){
-   clearTimeout(watchdog);
-   const next=after;after=null;
-   if(next&&!document.hidden&&enabled&&!MUTE)next()
- }
- function silence(){
-   waiting=false;after=null;clearTimeout(watchdog);
-   if(playing){const p=playing;playing=null;try{p.stop()}catch{}}
-   if(spoken){spoken=null;try{synth.cancel()}catch{}}
- }
- function busy(){return !!(spoken||playing)}
- function stopBed(){for(const o of loop){try{o.src.stop();o.src.disconnect();o.g.disconnect()}catch{}}loop=[]}
- function stop(){silence();stopBed()}
- function finishCall(line,clip){
-   stopBed();
-   if(clip!==15)play(10.12,12.78,.28,false);
-   const announce=()=>call(line,1.1,false,clip);
-   if(busy())after=announce;else announce()
- }
+ function silence(){if(playing){try{playing.stop()}catch{}playing=null}if(spoken){try{synth.cancel()}catch{}spoken=null}}
+ function stop(){silence();for(const o of loop){try{o.src.stop();o.src.disconnect();o.g.disconnect()}catch{}}loop=[]}
  function unlock(){
   if(MUTE)return;
   try{
    const a=sfx.ctx??=new (window.AudioContext||window.webkitAudioContext)();
    if(a.state==='suspended')a.resume().catch(()=>{});
-   if(!pack&&!loading&&window.spikerPaket){ /* paket spiker-v2.js dosyasından gelir; gelene kadar sistem sesi ya da yazı kullanılır */
+   if(!pack&&!loading&&window.spikerPaket){ /* paket spiker-v1.js dosyasından gelir; gelene kadar sistem sesi ya da yazı kullanılır */
      loading=true;
      const mp3=window.spikerPaket;
 
-     a.decodeAudioData(Uint8Array.from(atob(mp3),c=>c.charCodeAt(0)).buffer).then(b=>{pack=b;window.spikerPaket=null;voices();if(waiting&&raceUI('guide').open)preview()}).catch(()=>{loading=false})
+     a.decodeAudioData(Uint8Array.from(atob(mp3),c=>c.charCodeAt(0)).buffer).then(b=>{pack=b;window.spikerPaket=null;voices()}).catch(()=>{loading=false})
    }
    if(window.trackSound&&!buffer&&!decoding){
     decoding=true;a.decodeAudioData(Uint8Array.from(atob(window.trackSound),c=>c.charCodeAt(0)).buffer).then(b=>{buffer=b;window.trackSound=null}).catch(e=>{decoding=false;console.warn("Ses",e)})
@@ -8338,31 +8321,23 @@ const broadcast=(()=>{
   if(repeat)src.start(0,start);else{src.start(0,start,end-start);g.gain.setTargetAtTime(0,a.currentTime+(end-start)/rate-.12,.035)}
   loop.push({src,g,kind})
  }
- function call(line,rate=1.12,force=false,clip=-1,test=false){
-  if((!enabled&&!test)||document.hidden)return;
-  if(force)silence();
-  if(busy())return;
-  if(!test)raceUI('commentary').textContent=line;
-  if(MUTE||broken)return;
-  if(!locked)voices();
-  if(!voice){
-    if(pack&&cuts[clip]){locked=true;recorded(clip)}
-    return
+ function call(line,rate=1.12,force=false,clip=calls.indexOf(line)){
+  if(!enabled)return;
+  raceUI('commentary').textContent=line;
+  if(pack&&!MUTE){
+   if(clip>=0&&(!playing||force)){silence();recorded(clip)}
+   return
   }
-  const q=new SpeechSynthesisUtterance(line);
-  q.lang=voice.lang;q.voice=voice;q.rate=rate;q.pitch=1;q.volume=.98;
-  function ended(failed){
-    if(spoken!==q)return;
-    spoken=null;
-    if(failed){broken=true;voices()}
-    release()
-  }
-  q.onend=()=>ended(false);q.onerror=()=>ended(true);
-  spoken=q;locked=true;
-  watchdog=setTimeout(()=>{if(spoken===q){ended(true);try{synth.cancel()}catch{}}},Math.max(4700,line.length*155));
-  try{synth.speak(q)}catch{ended(true)}
+  if(!voice||MUTE||!synth||!window.SpeechSynthesisUtterance)return;
+  if(!force&&spoken&&synth.speaking)return;
+  silence();
+  try{
+   const q=spoken=new SpeechSynthesisUtterance(line);q.lang='tr-TR';q.voice=voice;q.rate=rate;q.pitch=rate>=1.25?1.09:rate<=1.13?.96:1;q.volume=.95;
+   q.onend=q.onerror=()=>{if(spoken===q)spoken=null};
+   synth.speak(q);
+  }catch{spoken=null}
  }
- const name=u=>HORSES[u.h][0].trim().replace(/\s+/g,' ').toLocaleLowerCase('tr-TR').replace(/(^|[\s-])\S/g,c=>c.toLocaleUpperCase('tr-TR'));
+ const name=u=>HORSES[u.h][0].toLocaleLowerCase('tr-TR').replace(/(^|\s)\S/g,c=>c.toLocaleUpperCase('tr-TR'));
  function cue(){
   if(MUTE||!buffer)return false;
   play(.43,1.96,.62,false);
@@ -8387,104 +8362,65 @@ const broadcast=(()=>{
   }
   if(!r.callStage){
     r.callStage=1;r.callAt=now;r.called=lead.h;r.voiceUsed=new Set();
-    r.rankStamp=now;r.voiceRanks=sorted.map(u=>u.h);r.prevGap=gap;r.prevLeader=lead.h;
-    r.candidate=lead.h;r.since=now;r.mover=null;r.deltaGap=0;
-    call(lines[0],1.08,true,0);return
+    r.startGroup=!sorted.some(h=>h.badStart)&&(lead.x-sorted.at(-1).x)*dist<5;
+    call(calls[0],1.19,true);return
   }
-  if(r.order.length||!second||!enabled||document.hidden)return;
-  if(lead.h!==r.candidate){r.candidate=lead.h;r.since=now}
-  if(now-r.rankStamp>=830){
+  if(r.order.length||!second)return;
+  if(!r.rankStamp||now-r.rankStamp>=950){
     const old=r.voiceRanks;
-    r.mover=sorted.slice(1,4).find((u,i)=>old.indexOf(u.h)-(i+1)>=3);
+    r.mover=old&&sorted.slice(1,4).find((u,i)=>old.indexOf(u.h)-(i+1)>=3);
     r.rankStamp=now;r.voiceRanks=sorted.map(u=>u.h);
     r.deltaGap=r.prevLeader===lead.h?gap-r.prevGap:0;
     r.prevGap=gap;r.prevLeader=lead.h;
   }
-  if(busy()||now-r.callAt<1450)return;
-  const used=r.voiceUsed,home=r.course.home, l=name(lead),s=name(second);
-  const stable=now-r.since>260,change=lead.h!==r.called&&stable;
-  const duo=(l==='Giz'&&s==='Aladağlar')||(l==='Aladağlar'&&s==='Giz');
+  const used=r.voiceUsed,home=r.course.home;
   const trio=sorted.length>2&&(lead.x-sorted[2].x)*dist<4;
-  const final=left<=205;
-  const named=voice||!pack;
-  const lastCall=fast>1.5?190:34;
-  if(left<lastCall||(!final&&fast>1.5))return;
-  let clip=-1,detail='',key='';
+  const final=left<=200&&!used.has('final');
+  if(!final&&(fast>1.5||playing||now-r.callAt<1950||left<200))return;
+  let clip=-1,detail='';
   if(final){
-    if(used.has('final'))return;
-    if(fast<=1&&gap>=5&&left>46&&(duo||r.deltaGap< -1||gap<9))return;
-    key='final';
-    if(trio){
-      detail=l+', '+s+' ve '+name(sorted[2])+' yan yana!';
-      clip=12
-    }else if(gap<5){
-      detail=l+' ve '+s+' başa baş!';clip=duo?13:14
-    }else{
-      detail=l+(gap<9&&r.deltaGap<0?' direniyor!':' önde!');clip=12
-    }
-  }else if(left<365&&fast>=1)return;
-  else if(!used.has('opening')&&lead.x<.43){
-    key='opening';
-    const late=sorted.find(h=>h.badStart);
-    if(late&&late!==lead)detail=name(late)+' geç çıktı. '+l+' önde!';
-    else detail=(lead.lane+1)+' numaralı '+l+' lider.';
-    if(l==='Giz')clip=4;
-    else if(l==='Aladağlar'&&change)clip=5;
-    else if(!late&&!sorted.some(h=>h.badStart)&&(lead.x-sorted.at(-1).x)*dist<40)clip=1;
-    else if(!named&&!late&&lead.x<.23&&(lead.x-sorted.at(-1).x)*dist<40)clip=1;
+    used.add('final');
+    clip=trio?16:gap<2?17:gap<5?3:gap<9&&lead.h===r.called&&r.deltaGap<0?18:5;
+    detail=trio?calls[16]:gap<5?name(lead)+' ve '+name(second)+' başa baş!':name(lead)+' önde!';
+  }else if(lead.x<.32&&!used.has('start')&&sorted.some(h=>h.badStart)){
+    clip=8;used.add('start')
   }else if(!r.course.short&&left<=home&&!used.has('home')){
-    key='home';detail=l+' düzlüğe önde çıktı!';
-    clip=9
-  }else if(change){
-    detail=l+' öne geçti!';
-    if(l==='Giz'&&lead.lane===5)clip=3;
-    if(l==='Aladağlar')clip=5;
-  }else if(r.mover&&!used.has('attack')&&sorted.indexOf(r.mover)>0&&sorted.indexOf(r.mover)<4){
-    const m=r.mover;
-    key='attack';
-    detail=(m.path>lead.path+1?'Dışarıdan ':m.path<lead.path-1?'İçeriden ':'')+name(m)+' geliyor!';
-    clip=name(m)==='Giz'?10:name(m)==='Aladağlar'?11:-1
-  }else if(r.deltaGap< -3&&!used.has('closing')){
-    key='closing';detail=s+' farkı kapatıyor!';
-    clip=s==='Giz'?10:s==='Aladağlar'?11:-1
-  }else if(gap>9&&r.deltaGap>3&&!used.has('clear')&&named){
-    key='clear';detail=l+' farkı açıyor!';
-  }else if(left<=800&&left>735&&!used.has('800')){
-    key='800';clip=6;detail='Son sekiz yüz. '+l+' lider!'
-  }else if(left<=600&&left>535&&!used.has('600')){
-    key='600';clip=7;detail='Son altı yüz. '+l+' önde!'
-  }else if(left>home&&left<=r.course.entry&&!r.course.short&&!used.has('turn')){
-    key='turn';clip=8;detail=l+' son virajı önde dönüyor!'
-  }else if(now-r.callAt>3050&&stable){
-    const threat=gap<8;
-    detail=threat?s+' hemen gerisinde, '+l+' önde.':l+' liderliğini sürdürüyor.';
-    if(l==='Giz')clip=4;
+    used.add('home');clip=left>home-110?2:gap<7?15:2;
+  }else if(lead.h!==r.called&&!used.has(9)){
+    clip=9;detail=name(lead)+' öne geçti!';
+  }else if(r.mover&&!used.has(12)&&sorted.indexOf(r.mover)>0&&sorted.indexOf(r.mover)<4){
+    clip=12;detail=name(r.mover)+' atak yapıyor!';
+  }else if(gap>9&&r.deltaGap>3&&!used.has(10)){
+    clip=10;detail=name(lead)+' farkı açıyor!';
+  }else if(r.deltaGap< -3&&!used.has(11)){
+    clip=11;detail=name(second)+' farkı kapatıyor!';
+  }else if(left<=800&&left>740&&!used.has(13))clip=13;
+  else if(left<=600&&left>540&&!used.has(1))clip=1;
+  else if(left>home&&left<=r.course.entry&&!r.course.short&&!used.has(14))clip=14;
+  else if(lead.x<.32&&r.startGroup&&!used.has('start')){clip=7;used.add('start')}
+  else if(now-r.callAt>3200){
+    detail=(lead.lane+1)+' numaralı '+name(lead)+' lider.';
   }else return;
-  if(key)used.add(key);
-  if(!named&&clip<0){raceUI('commentary').textContent=detail;r.called=lead.h;r.callAt=now-650;return}
+  if(clip>=0)used.add(clip);
   r.callAt=now;r.called=lead.h;
-  call(detail,left<=home?1.17:1.10,false,clip)
+  call(detail||calls[clip],left<=home?1.26:1.13,final,clip);
  }
  function victory(){
-   const winner=name(R.order[0]);
-   const clip=winner==='Aladağlar'?16:winner==='Giz'?17:18;
-   finishCall(winner+' kazandı!',clip);
+   stop();play(10.12,12.78,.45,false);
+   const clip=R.closeLine?20:R.margin*R.race.dist>18?19:6;
+   call(name(R.order[0])+' kazandı!',1.15,true,clip)
  }
- function reset(){stop();broken=false;locked=false;voice=null;voices();unlock()}
+ function reset(){stop();voices();unlock()}
  function toggle(){enabled=!enabled;try{localStorage.setItem('aty.voice',enabled?'on':'off')}catch{}
-  voices();unlock();silence();
-  if(enabled)toast(voice?'İsimli anlatım açık · '+voice.name:'Stüdyo · Giz ve Aladağlar');
- }
+  voices();unlock();silence();if(enabled&&pack)toast('Türkçe stüdyo anonsları açık');else if(enabled&&voice&&!MUTE)call('Yarış yayını.',1,true);else if(enabled&&!voice)toast('Bu cihazda Türkçe ses bulunamadı. Anonslar yazıyla gösterilecek.')}
  synth?.addEventListener?.('voiceschanged',voices);
- raceUI('guide').addEventListener('close',()=>{if(!R)stop()});
  window.addEventListener('pagehide',stop);
- raceUI('trackAudio').addEventListener('load',()=>{if((R||raceUI('guide').open)&&!MUTE)unlock()});
- raceUI('spikerFile').addEventListener('load',()=>{if((R||raceUI('guide').open)&&!MUTE)unlock()});
+ raceUI('trackAudio').addEventListener('load',()=>{if(R&&!MUTE)unlock()});
+ raceUI('spikerFile').addEventListener('load',()=>{if(R&&!MUTE)unlock()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
  voices();
- return {tick,stop,preview,finishCall,reset,toggle,unlock,cue,call,victory,active:()=>enabled,hasBed:()=>!!buffer};
+ return {tick,stop,reset,toggle,unlock,cue,call,victory,active:()=>enabled,hasBed:()=>!!buffer};
 })();
-
 
 const IKON=(yol)=>'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px">'+yol+'</svg>';
 const IK_SES=IKON('<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>'),
@@ -10422,7 +10358,7 @@ function olKodView(msg){
    '<div class="olBox"><h2 style="color:var(--gold);margin-bottom:6px">Oyuncu kodunla gir</h2>'
    +'<p class="muted" style="color:#aab6cc">Başka cihazdaki ekürülerinle devam etmek için o cihazda yazan 12 haneli oyuncu kodunu yaz.</p>'
    +(k?'<p style="color:#aab6cc;font-size:11px;margin:6px 0">Bu cihazdaki kod: <b>'+olKodYaz(k)+'</b>. Başka kodla girersen bu kod cihazdan silinir; lazımsa önce not al.</p>':'')
-   +'<input id="olKodIn" maxlength="14" placeholder="XXXX-XXXX-XXXX" style="text-transform:uppercase" autocomplete="off">'
+   +'<input id="olKodIn" maxlength="14" placeholder="XXXX-XXXX-XXXX" style="text-transform:uppercase" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">'
    +'<div class="olErr" id="olErr">'+(msg||"")+'</div>'
    +'<button onclick="olKodGonder()" style="padding:10px 26px">Devam et</button> '
    +'<button class="sec" onclick="olGeri()" style="padding:10px 26px">Geri</button>'
@@ -10547,7 +10483,7 @@ async function olHub(){
   }else html+='<p style="color:#aab6cc;margin:14px 0">Henüz bir ligde değilsin.</p>';
   const benimKod=olKodOku();
   html+='<div class="olBox" style="margin-top:18px"><h3 style="color:var(--gold)">Lig koduyla katıl</h3>'
-    +'<input id="olJoinCode" maxlength="6" placeholder="6 haneli lig kodu" style="text-transform:uppercase">'
+    +'<input id="olJoinCode" maxlength="6" placeholder="6 haneli lig kodu" style="text-transform:uppercase" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="next">'
     +'<input id="olStable2" maxlength="24" placeholder="Eküri adın">'
     +'<div class="olErr" id="olErr2"></div>'
     +'<button onclick="olJoin()">Lige Katıl</button></div>'
@@ -10677,7 +10613,7 @@ async function olLobby(lid){
 /* ============ 🌐 ONLINE LİG — OYUN MOTORU ============ */
 const OL_TJK_BAS=Date.parse("2026-12-24T00:00:00Z");
 const OL_V3_BAS=Date.parse("2026-12-24T00:00:00Z"),OL_V3_EPOCH=Date.parse("2026-12-24T06:00:00Z"); /* 24 Aralık 2026 ve sonrasında kurulan ligler */
-const SURUM="24.12.2026-10"; /* online ligde herkes aynı sürümde olmalı */
+const SURUM="24.12.2026-11"; /* online ligde herkes aynı sürümde olmalı */
 const olSeed=s=>hashStr(OL.lid+"|"+s);
 function olSetOwner(i,name){if(!OL)return;if(OL.ownBak[i]===undefined)OL.ownBak[i]=HORSES[i][5];HORSES[i][5]=name;}
 function olRestoreOwners(){if(!OL)return;Object.keys(OL.ownBak).forEach(i=>{if(HORSES[i])HORSES[i][5]=OL.ownBak[i];});OL.ownBak={};}
@@ -11274,11 +11210,32 @@ function fotoMenu(){if(!fotoHazir)return;const ay=new Date().getMonth()+1,mevsim
   hepsi.forEach(a=>{const im=new Image();im.onload=()=>{if(im.naturalWidth>=600)FOTO_VAR[a]=1;bitti();};im.onerror=bitti;im.src="foto/"+a+".jpg";});})();
 if(typeof pickSilk==="function"){const _ps=pickSilk;window.pickSilk=function(){const r=_ps.apply(this,arguments);try{silks(PICK1,PICK2);}catch(e){}return r;};}
 if(typeof showTab==="function"){const _st=showTab;window.showTab=function(n){const r=_st.apply(this,arguments);hero();return r;};}
-window.hero=hero;window.loadRaceMedia=yarisDosyalari; /* online yoklama (kim bekleniyor satırı) bu bloğun dışından çağırır */
+/* Dokunmatik ekranda tarayıcı, dokunulan öğeye :hover uygular ve başka yere dokunulana kadar bırakmaz
+   (ör. "Günü Bitir" basıldıktan sonra beyaz kalır). Faresi olmayan cihazda :hover kuralları yüklemede kaldırılır;
+   basma tepkisini :active verir. Kurallar tek tek sarılmak yerine burada toplu ayıklanıyor: stil üç ayrı blokta ve bir kısmı başkasının. */
+(function(){try{
+  if(!window.matchMedia||matchMedia("(hover: hover) and (pointer: fine)").matches)return;
+  const ayikla=kurallar=>{for(let i=kurallar.length-1;i>=0;i--){const k=kurallar[i];
+    if(k.cssRules&&!k.selectorText){try{ayikla(k.cssRules);}catch(e){}continue;}
+    if(!k.selectorText||k.selectorText.indexOf(":hover")<0)continue;
+    /* seçici listesini yalnız en dıştaki virgüllerden böl: :is(a, b) gibi parantez içi virgüller ayrı seçici değildir */
+    const parca=[];let der=0,bas=0;const T=k.selectorText;
+    for(let c=0;c<T.length;c++){const ch=T[c];if(ch==="("||ch==="[")der++;else if(ch===")"||ch==="]")der--;else if(ch===","&&der===0){parca.push(T.slice(bas,c));bas=c+1;}}
+    parca.push(T.slice(bas));
+    const kalan=parca.filter(x=>x.indexOf(":hover")<0);
+    try{if(kalan.length)k.selectorText=kalan.join(",");else (k.parentRule||k.parentStyleSheet).deleteRule(i);}catch(e){}}};
+  [...document.styleSheets].forEach(sh=>{try{ayikla(sh.cssRules);}catch(e){}});
+}catch(e){}})();
+/* telefonda menü kapalı gelir, "Menü" düğmesiyle açılır, bir sayfa seçilince kapanır (yoksa 15 düğme ekranın yarısını kaplıyor) */
+function mobMenu(ac){const a=(ac===undefined)?!document.body.classList.contains("menuAcik"):!!ac;document.body.classList.toggle("menuAcik",a);
+  const b=document.getElementById("mobMenuBtn");if(b){b.textContent=a?"Menüyü kapat":"Menü";b.setAttribute("aria-expanded",a?"true":"false");}}
+window.mobMenu=mobMenu;
+if(typeof showTab==="function"){const _st2=showTab;window.showTab=function(){const r=_st2.apply(this,arguments);try{mobMenu(false);}catch(e){}return r;};}
+window.hero=hero; /* online yoklama (kim bekleniyor satırı) bu bloğun dışından çağırır */
 /* büyük yarış dosyaları (at modeli 1,2 MB, hipodrom sesi 0,3 MB, spiker 0,6 MB) ana menüyü bekletmesin:
    kariyer ekranı açılınca 1,5 sn sonra arka planda, koşu ekranı açılınca beklemeden istenir */
 function yarisDosyalari(){if(window.__yd)return;window.__yd=1;
-  [["raceStockFile","./race-horse-v1.js"],["trackAudio","./hipodrom-ses-v1.js"],["spikerFile","./spiker-v2.js"]].forEach(d=>{const e=document.getElementById(d[0]);if(e&&!e.getAttribute("src")){e.async=true;e.src=d[1];}});}
+  [["raceStockFile","./race-horse-v1.js"],["trackAudio","./hipodrom-ses-v1.js"],["spikerFile","./spiker-v1.js"]].forEach(d=>{const e=document.getElementById(d[0]);if(e&&!e.getAttribute("src")){e.async=true;e.src=d[1];}});}
 if(typeof show==="function"){const _sh=show;window.show=function(id){const r=_sh.apply(this,arguments);document.body.classList.toggle("inGame",id==="scrGame"||id==="scrRace");if(id==="scrGame"){hero();setTimeout(yarisDosyalari,1500);}else if(id==="scrRace")yarisDosyalari();else if(id==="scrSaves")fotoMenu();try{olHaberCiz();}catch(e){}return r;};}
 if(typeof showHorse==="function"){const _sp=showHorse;window.showHorse=function(){const r=_sp.apply(this,arguments);try{document.getElementById("hbTitle").textContent="At profili";}catch(e){}return r;};}
 /* Arka plan artık fotoğraf. Çizim manzaraya dönmek için: apply(); */

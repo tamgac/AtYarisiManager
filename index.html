@@ -4143,7 +4143,7 @@ function runRace(rid){
         po.style.display="none";
         sfx("bell");
         const bads=(R.runners||[]).filter(u=>u.badStart);
-        setComment("🔔 <b>VE BAŞLADILAR!</b>"+(bads.length?" ❗ <b>"+bads.map(u=>HORSES[u.h][0]).join(", ")+"</b> makinede huysuzlandı, starta kötü çıktı!":""));
+        setComment("🔔 <b>Start verildi ve koşu başladı!</b>"+(bads.length?" ❗ <b>"+bads.map(u=>HORSES[u.h][0]).join(", ")+"</b> makinede huysuzlandı, starta kötü çıktı!":""));
         R.phase="run";R.going=true;R.last=undefined;requestAnimationFrame(raceFrame);
       }
     },850);
@@ -4500,7 +4500,7 @@ function previewCourse(duel=false){
  setComment('Start hazırlığı • 8 numara senin atın.');startView();
  const raceRef=R;
  try{if(!MUTE){sfx.ctx??=new AudioContext();sfx.ctx.resume()}}catch{}
- setTimeout(()=>{if(R!==raceRef)return;sfx('bell');R.phase='run';R.going=true;setComment('Kapaklar açıldı, koşu başladı!');requestAnimationFrame(raceFrame)},1200);
+ setTimeout(()=>{if(R!==raceRef)return;sfx('bell');R.phase='run';R.going=true;setComment('Start verildi ve koşu başladı!');requestAnimationFrame(raceFrame)},1200);
 }
 
 function startView(){
@@ -4598,7 +4598,7 @@ const broadcast=(()=>{
    }
    if(!r.roar&&left<225){r.roar=true;play(10.14,12.75,.39,false)}
   }
-  if(!r.callStage){r.callStage=1;r.callAt=now;r.called=lead.h;call('Ve başladılar!',1.19,true);return}
+  if(!r.callStage){r.callStage=1;r.callAt=now;r.called=lead.h;call('Start verildi ve koşu başladı!',1.19,true);return}
   if(r.order.length||!second)return;
   let line='',stage=r.callStage;
   if(left<190&&stage<5){line=gap<6?name(lead)+' ve '+name(second)+' başa baş!':name(lead)+' önde!';stage=5}

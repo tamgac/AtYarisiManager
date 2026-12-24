@@ -5506,7 +5506,7 @@ function renderSaves(){
     +'<button class="warn" onclick="event.stopPropagation();delSlot(\''+s.id+'\')" title="Kariyeri sil" aria-label="Kariyeri sil">'+IK_COP+'</button></span></div>').join("");
 }
 function toMenu(){
-  if(G&&G.online){olFlushNow();olRestoreOwners();clearInterval(OLD_TIMER);OL=null;try{clearInterval(OL_IZLE_T);document.title=BASLIK0;olHaberCiz();}catch(e){}}
+  if(G&&G.online){olFlushNow();olRestoreOwners();clearInterval(OLD_TIMER);OL=null;try{clearInterval(OL_IZLE_T);clearInterval(OL_HIZLI_T);document.title=BASLIK0;olHaberCiz();}catch(e){}}
   else save();
   G=null;renderSaves();show("scrSaves");
 }
@@ -10466,7 +10466,7 @@ async function olLobby(lid){
 /* ============ 🌐 ONLINE LİG — OYUN MOTORU ============ */
 const OL_TJK_BAS=Date.parse("2026-12-24T00:00:00Z");
 const OL_V3_BAS=Date.parse("2026-12-25T00:00:00Z"),OL_V3_EPOCH=Date.parse("2026-12-25T00:00:00Z");
-const SURUM="24.12.2026-6"; /* online ligde herkes aynı sürümde olmalı */
+const SURUM="24.12.2026-7"; /* online ligde herkes aynı sürümde olmalı */
 const olSeed=s=>hashStr(OL.lid+"|"+s);
 function olSetOwner(i,name){if(!OL)return;if(OL.ownBak[i]===undefined)OL.ownBak[i]=HORSES[i][5];HORSES[i][5]=name;}
 function olRestoreOwners(){if(!OL)return;Object.keys(OL.ownBak).forEach(i=>{if(HORSES[i])HORSES[i][5]=OL.ownBak[i];});OL.ownBak={};}
@@ -10587,7 +10587,13 @@ function olOpenDay(){ /* açık günün programı + benim mevcut deklarelerim */
   OL.haber=[];try{olHaberCiz();}catch(e){}
 }
 let OLD_TIMER=null,OL_SAVE_T=null;
-async function olPoll(){
+let OL_POLL_MESGUL=false;
+async function olPoll(){ /* aynı anda tek yoklama: 12 sn'lik sayaç ile hızlı yoklama çakışmasın */
+  if(OL_POLL_MESGUL)return;
+  OL_POLL_MESGUL=true;
+  try{await olPollIc();}finally{OL_POLL_MESGUL=false;}
+}
+async function olPollIc(){
   if(!G||!G.online||!OL)return clearInterval(OLD_TIMER);
   if(OL.mode==="ready"){ /* 🤝 hazır durumlarını tazele */
     try{
@@ -10720,7 +10726,7 @@ async function olSurumBak(){
   if(JSON.stringify(fark)!==eski){OL.surumKapat=0;olHaberCiz();}
 }
 /* ---- birlikte izleme: gün kapanınca "günün koşusu" herkeste aynı anda başlar ----
-   Başlangıç anı herkesin sunucudan okuduğu kapanış anına göre hesaplanır (kapanış + 30 sn), böylece ayrı ayrı haberleşmeye gerek kalmaz.
+   Başlangıç anı herkesin sunucudan okuduğu kapanış anına göre hesaplanır (kapanış + 10 sn; bekleyenler 3 sn'de bir yokladığı için yetişir), böylece ayrı ayrı haberleşmeye gerek kalmaz.
    Günün koşusu: lig ekürülerinden en çok atın koştuğu koşu; eşitlikte ikramiyesi yüksek olan. Kimse kayıt yapmadıysa izleme kurulmaz. */
 let OL_IZLE_T=null;
 function olIzlemeKur(gun){
@@ -10728,7 +10734,7 @@ function olIzlemeKur(gun){
   const reps=(G.olReps||{})[gun]||[];let en=-1,enN=0;
   reps.forEach((r,ix)=>{const n=r.rs.filter(e=>e.st||e.mine).length;if(n>enN||(n===enN&&n>0&&r.purse>reps[en].purse)){en=ix;enN=n;}});
   if(en<0||!enN)return;
-  const t0=olDayCloseAt(gun)+30000;
+  const t0=olDayCloseAt(gun)+10000;
   if(!isFinite(t0)||Date.now()>t0+120000)return; /* lige sonradan giren için eski günün izlemesi kurulmaz */
   const r=reps[en],ek=[...new Set(r.rs.filter(e=>e.st||e.mine).map(e=>e.st||G.stable))].sort((x,y)=>x.localeCompare(y,"tr")); /* bitiş sırası belli olmasın diye ada göre */
   OL.izle={day:gun,idx:en,t0,katil:true,basladi:false,ad:r.name,ekuri:ek.join(", ")+(ek.length>1?" karşı karşıya":" koşuyor")};
@@ -10760,6 +10766,23 @@ function olKatil(rid,k){
 function olStartTimer(){
   clearInterval(OLD_TIMER);
   OLD_TIMER=setInterval(olPoll,OL&&OL.mode==="ready"?12000:20000);
+  clearInterval(OL_HIZLI_T);OL_HIZLI_T=setInterval(olHizliYokla,3000);
+}
+/* HIZLI YOKLAMA: günün kapandığını herkes 3 sn içinde öğrensin ki birlikte izleme 10 sn sonra başlayabilsin.
+   Hazırız modunda yalnız "Günü Bitir" demiş, bekleyen oyuncu yoklar (tek küçük sorgu: açık günün hazır kayıtları).
+   Saatli modda kapanış anı zaten bellidir; an gelince tam yoklama tetiklenir. */
+let OL_HIZLI_T=null,OL_HIZLI_MESGUL=false;
+async function olHizliYokla(){
+  if(!G||!G.online||!OL){clearInterval(OL_HIZLI_T);OL_HIZLI_T=null;return;}
+  if(OL_HIZLI_MESGUL||OL_POLL_MESGUL||(G.olDone||0)>=SD())return;
+  OL_HIZLI_MESGUL=true;
+  try{
+    if(OL.mode==="ready"){
+      if(!olMyReady())return;
+      const rd=await sb("GET","readies?league_id=eq."+OL.lid+"&gday=eq."+((G.olDone||0)+1)+"&select=member_id");
+      if(OL&&Array.isArray(rd)&&rd.length>=OL.mems.length)await olPoll();
+    }else if(olClosed()>(G.olDone||0))await olPoll();
+  }catch(e){}finally{OL_HIZLI_MESGUL=false;}
 }
 /* 📺 TEKRAR İZLEME: kapanışta koşulan yarışı film gibi oynat (sonuç resmi sonuçla birebir) */
 function olWatch(day,idx){

@@ -281,6 +281,17 @@ details.kadro[open]>summary::before{transform:rotate(45deg)}details.kadro>summar
 @media(max-width:800px){.profGrid{display:flex;flex-direction:column}.profGrid>div{display:contents}
  .profGrid .pOz{order:1}.profGrid .pBugun{order:2}.profGrid .pForm{order:3}.profGrid .pSonuc{order:4}.profGrid .pTaki{order:5}.profGrid .pKar{order:6}.profGrid .pAnt{order:7}
  .abar{width:110px}.gunOzet td,.gunOzet th{padding:5px 4px;font-size:11px}}
+
+/* --- online lig: rakip deklare haberi --- */
+#olHaber{position:fixed;top:46px;right:10px;z-index:98;display:flex;flex-direction:column;gap:8px;width:330px;max-width:calc(100vw - 20px)}
+.olHb{background:#12161d;color:#fbfbf8;padding:10px 12px 10px 16px;font-size:12px;line-height:1.45;box-shadow:inset 5px 0 0 var(--s1,#d81f2a)}
+.olHb .olHbKosu{font-size:14px;font-weight:700}.olHb .olHbAlt{color:#aab6cc;font-size:11px}
+.olHbDg{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.olHbDg button{margin:0}
+.olHbDg button.sec{background:transparent;color:#fbfbf8;border-color:#5b6577}
+.olRakip{font-size:11px;margin:4px 0;padding:5px 8px;background:#ecece4;box-shadow:inset 4px 0 0 #12161d}.olRakipKisa{font-size:10px;font-weight:700;color:#12161d}
+@media(max-width:800px){#olHaber{left:10px;right:10px;width:auto}}
+
+.olHbUyari{box-shadow:inset 5px 0 0 #f0b429}
 </style>
 </head>
 <body>
@@ -5494,7 +5505,7 @@ function renderSaves(){
     +'<button class="warn" onclick="event.stopPropagation();delSlot(\''+s.id+'\')" title="Kariyeri sil" aria-label="Kariyeri sil">'+IK_COP+'</button></span></div>').join("");
 }
 function toMenu(){
-  if(G&&G.online){olFlushNow();olRestoreOwners();clearInterval(OLD_TIMER);OL=null;}
+  if(G&&G.online){olFlushNow();olRestoreOwners();clearInterval(OLD_TIMER);OL=null;try{clearInterval(OL_IZLE_T);document.title=BASLIK0;olHaberCiz();}catch(e){}}
   else save();
   G=null;renderSaves();show("scrSaves");
 }
@@ -6776,13 +6787,14 @@ function sellHorse(i){
 function viewProgram(){
   const P=G.program;
   const gng=goingOf(G.day);
-  let html='<div class="card"><h3>'+dateStr(G.day)+' — Yarış Günü</h3><p class="muted" style="margin-top:4px">Bugün koşular <b>'+TRACKS[P.pair[0]]+'</b> ve <b>'+TRACKS[P.pair[1]]+'</b> hipodromlarında. Kayıt: ikramiyenin %2\'si (isimli koşuda %3) + jokey ücreti + at nakliyesi. İkramiye dağılımı: '+ikrPay().map(x=>'%'+Math.round(x*100)).join(' / ')+'</p>'
+  let html='<div class="card"><h3>'+dateStr(G.day)+' — Yarış Günü</h3><p class="muted" style="margin-top:4px">Bugün koşular <b>'+TRACKS[P.pair[0]]+'</b> ve <b>'+TRACKS[P.pair[1]]+'</b> hipodromlarında. Kayıt: ikramiyenin %2\'si (isimli koşuda %5) + jokey ücreti + at nakliyesi. İkramiye dağılımı: '+ikrPay().map(x=>'%'+Math.round(x*100)).join(' / ')+'</p>'
   +'<p style="margin:6px 0 0;font-weight:700">'+havaAd(G.day)+' · Pist: <span style="color:'+(gng===2?"#7a4a12":gng===1?"#8a6d1d":"#3a6b35")+'">'+GOINGS[gng]+(gng===2?" 🌧 — çamurcu atlar avantajlı!":gng===1?" — pist hafif etkilenir":"")+'</span></p>'
   +(AUC_DAYS.includes(G.day)&&!(G.aucDone||{})[G.year+"_"+G.day]&&!(OL&&OL.lid)?'<div style="margin-top:8px;padding:8px;background:#f3e4c2;border:2px solid #8a6d1d;border-radius:4px"><b>🔨 BUGÜN CANLI MÜZAYEDE GÜNÜ!</b> Seçkin safkanlar açık artırmada. <button onclick="openAuction()">Müzayedeye Katıl</button></div>':'')
   +'<div style="text-align:right;margin-top:6px">'
     +((G.alti&&G.alti.day===G.day)
       ?'<span style="font-size:11px;font-weight:700;color:#8a6d1d">🎫 Altılı kuponun oynandı ('+fmt(G.alti.amt)+') </span>'
       :'<button class="sec" onclick="openAlti()">🎫 Altılı Ganyan Oyna</button> ')
+    +'<button class="sec" onclick="antrenorAc()">Antrenör kaydetsin</button> '
     +(G.online
     ?'<b style="color:#8a6d1d">🌐 Deklareler kapanışta kilitlenir, koşular otomatik koşulur</b>'
     :'<button onclick="simDay()">⏩ Günün Kalan Koşularını Simüle Et</button>')+'</div>'+ilerleBar()+'</div>';
@@ -6804,6 +6816,7 @@ function viewProgram(){
     +(hot?' <span class="eligBadge" onclick="openEntry('+r.id+')">🐎 '+elig+' uygun atın var, kaydet</span>':'')
     +'</h3><span class="muted">'+(showTrack?'📍'+TRACKS[r.track]+' · ':'')+r.dist+'m · '+(r.srf==="Kum"?"🟤 Kum":"🟢 Çim")+' · '+(r.breed==="*"?"Açık":r.breed==="A"?"Arap":"İngiliz")+' · Güç '+r.lo+(r.hi>100?"+":"-"+r.hi)+'</span></div>'
     +(qualText(r)?'<div style="font-size:11px;color:#b03a2e;font-weight:700;margin:2px 0">'+qualText(r)+'</div>':'')
+    +(olRakipler(r.id).length&&!r.done?'<div class="olRakip">Bu koşuya kayıtlı rakip ekürüler: '+olRakipler(r.id).map(e=>'<b>'+olEkuriAd(e.member_id)+'</b> ('+HORSES[e.horse_idx][0]+', '+JOCKEYS[e.jockey][0]+')').join(", ")+'</div>':'')
     +'<div class="flexrow"><span>İkramiye: <b style="color:var(--gold)">'+fmt(r.purse)+'</b></span>'
     +(r.done?'<span class="muted">✔ Koşuldu — kazanan: <b>'+r.result[0].name+'</b></span>'
       :(myTxt?'<span class="muted">Kayıtlı: '+myTxt+'</span>':'')
@@ -6821,7 +6834,8 @@ function viewProgram(){
     +P.races.map(r=>{const benim=(G.entries[r.id]||[]).length,uy=!r.done&&myEligible(r).length;
       return '<tr class="'+(benim?'ozBenim':uy?'ozUygun':'')+'" onclick="kosuyaGit('+r.id+')"><td><b>'+r.name+'</b><br><span class="muted">'+TRACKS[r.track]+'</span></td>'
         +'<td>'+r.dist+'m '+r.srf+'<br><span class="muted">Güç '+r.lo+(r.hi>100?"+":"-"+r.hi)+'</span></td><td class="sag"><b>'+fmt(r.purse)+'</b></td>'
-        +'<td>'+(r.done?'Koşuldu: '+r.result[0].name:benim?'Kayıtlısın':uy?'Atın girebilir':'<span class="muted">Uygun atın yok</span>')+'</td></tr>';}).join("")
+        +'<td>'+(r.done?'Koşuldu: '+r.result[0].name:benim?'Kayıtlısın':uy?'Atın girebilir':'<span class="muted">Uygun atın yok</span>')
+          +(!r.done&&olRakipler(r.id).length?'<br><span class="olRakipKisa">'+[...new Set(olRakipler(r.id).map(e=>olEkuriAd(e.member_id)))].join(", ")+' kayıtlı</span>':'')+'</td></tr>';}).join("")
     +'</table></div>';
   /* SENİN KOŞULARIN en üstte */
   const mineRaces=P.races.filter(r=>(G.entries[r.id]||[]).length>0);
@@ -6838,6 +6852,80 @@ function viewProgram(){
       .forEach(r=>html+=raceCard(r,false));
   });
   return html;
+}
+/* ===== ANTRENÖR KAYDETSİN: boştaki uygun atları günün en uygun koşularına tek düğmeyle kaydeder =====
+   Seçim: atın gücü ile koşudaki en güçlü üç rakibin ortalaması arasındaki fark, mesafe ve pist uyumu, ikramiye.
+   Çok ezileceği koşuya sokmaz; kondisyonu %70'in altındaki ve sakat atları dinlendirir; bir koşuya senden tek at yazar.
+   Jokey: anlaşmalı jokeyin boşsa o; değilse ücreti ikramiyenin %6'sını geçmeyen en başarılı boş jokey. Kayıt, elle kayıtla aynı pencere ve kurallardan geçer. */
+function antrenorJokey(r,alinmis){
+  const bos=JOCKEYS.map((j,k)=>k).filter(k=>!alinmis[k]&&!jRaporlu(k));
+  if(!bos.length)return -1;
+  if(G.cJockey>=0&&bos.includes(G.cJockey))return G.cJockey;
+  const uy=bos.filter(k=>rideFee(k,r)<=r.purse*0.06);
+  return uy.length?uy.sort((a,b)=>jSkill(b)-jSkill(a))[0]:bos.sort((a,b)=>rideFee(a,r)-rideFee(b,r))[0];
+}
+function antrenorPlan(){
+  const kayit=[],pas=[],dolu={},yazili={};let kasa=G.money;
+  Object.keys(G.entries||{}).forEach(rid=>(G.entries[rid]||[]).forEach(e=>{dolu[rid]=1;yazili[e.h]=1;}));
+  G.owned.filter(i=>!yazili[i]).sort((a,b)=>hpOf(b)-hpOf(a)).forEach(i=>{
+    if(G.inj[i]>0)return pas.push([i,"sakat"]);
+    if(horseState(i).cond<70)return pas.push([i,"dinleniyor (kondisyon %"+horseState(i).cond+")"]);
+    let en=null;
+    G.program.races.forEach(r=>{
+      if(r.done||dolu[r.id]||!myEligible(r).includes(i))return;
+      const f=(r.decl||[]).map(e=>hpOf(e.h)).sort((a,b)=>b-a).slice(0,3),ust=f.length?f.reduce((t,x)=>t+x,0)/f.length:0;
+      const md=Math.abs(r.dist-idealDist(i)),sp=srfPref(i);
+      const puan=(hpOf(i)-ust)-(md>400?8:md/100)-((sp!==2&&sp!==(r.srf==="Kum"?1:0))?5:0)+Math.log10(Math.max(1,r.purse/500000))*4;
+      if(!en||puan>en.puan)en={r,puan};
+    });
+    if(!en)return pas.push([i,"bugün uygun koşu yok"]);
+    if(en.puan<-12)return pas.push([i,"bugünkü rakipler çok güçlü"]);
+    const r=en.r,al={};(r.decl||[]).forEach(d=>al[d.j]=1);
+    if(G.online&&OL)OL.ents.filter(e=>e.gday===G.day&&e.race_no===r.id).forEach(e=>al[e.jockey]=1);
+    const j=antrenorJokey(r,al);
+    if(j<0)return pas.push([i,"boş jokey yok"]);
+    const masraf=Math.round(r.purse*(r.named?0.05:0.02))+NAKLIYE[r.track]+rideFee(j,r);
+    if(masraf>kasa)return pas.push([i,"bütçe yetmiyor"]);
+    kasa-=masraf;dolu[r.id]=1;kayit.push({h:i,r,j,masraf});
+  });
+  return {kayit,pas};
+}
+function antrenorAc(){
+  if(!G.owned.length)return toast("Önce pazardan at almalısın!");
+  const p=antrenorPlan();window.__antPlan=p;
+  const top=p.kayit.reduce((t,x)=>t+x.masraf,0);
+  document.getElementById("modalBox").innerHTML="<h3>Antrenörün önerisi</h3>"
+    +(p.kayit.length?"<table style='margin:10px 0'><tr><th>At</th><th>Koşu</th><th>Jokey</th><th style='text-align:right'>Masraf</th></tr>"
+      +p.kayit.map(x=>"<tr><td><b>"+HORSES[x.h][0]+"</b><br><span class='muted'>Güç "+hpOf(x.h)+"</span></td><td>"+x.r.name+"<br><span class='muted'>"+TRACKS[x.r.track]+", "+x.r.dist+"m "+x.r.srf+"</span></td><td>"+JOCKEYS[x.j][0]+"</td><td style='text-align:right'>"+fmt(x.masraf)+"</td></tr>").join("")
+      +"<tr><td colspan=3><b>Toplam</b></td><td style='text-align:right'><b>"+fmt(top)+"</b></td></tr></table>"
+      :"<p style='margin:10px 0'>Bugün kaydedilecek at yok.</p>")
+    +(p.pas.length?"<p class='muted' style='margin:6px 0'>Kaydedilmeyenler: "+p.pas.map(x=>HORSES[x[0]][0]+" ("+x[1]+")").join(", ")+"</p>":"")
+    +"<div class='flexrow' style='margin-top:16px;justify-content:flex-end'><button class='sec' onclick='closeModal()'>Vazgeç</button>"
+    +(p.kayit.length?"<button onclick='antrenorKaydet()'>Hepsini kaydet</button>":"")+"</div>";
+  document.getElementById("modalBg").classList.add("show");
+}
+async function antrenorKaydet(){
+  const p=window.__antPlan;if(!p||window.__antCalisiyor)return;window.__antCalisiyor=true;
+  let tamam=0;
+  try{
+    for(const x of p.kayit){
+      const once=(G.entries[x.r.id]||[]).length;
+      openEntry(x.r.id,x.h);
+      const sh=document.getElementById("selH"),sj=document.getElementById("selJ");
+      if(!sh||!sj)continue;
+      sh.value=String(x.h);
+      const acik=[...sj.options].filter(o=>!o.disabled).map(o=>+o.value);
+      if(!acik.length)continue;
+      sj.value=String(acik.includes(x.j)?x.j:acik[0]);
+      const btn=document.querySelector("#modalBox button[onclick^='confirmEntry']");if(!btn)continue;
+      btn.click();
+      /* online ligde kayıt sunucuya yazılınca tamamlanır: en çok 6 sn bekle */
+      for(let k=0;k<60&&(G.entries[x.r.id]||[]).length<=once;k++)await new Promise(r=>setTimeout(r,100));
+      if((G.entries[x.r.id]||[]).length>once)tamam++;
+    }
+  }finally{window.__antCalisiyor=false;}
+  closeModal();showTab(5);
+  toast(tamam?("Antrenör "+tamam+" atı kaydetti"):"Kayıt yapılamadı");
 }
 const KADRO_ACIK={}; /* oyuncunun açtığı kadrolar ekran yenilenince açık kalsın (kayda yazılmaz) */
 function kosuyaGit(id){const k=document.getElementById("rc"+id);if(!k)return;const d=document.getElementById("rd"+id);if(d)d.open=true;
@@ -10206,6 +10294,7 @@ function olLoginView(msg){
   document.getElementById("olBody").innerHTML=
    '<div class="olBox"><h2 style="color:var(--gold);margin-bottom:6px">Giriş / Kayıt</h2>'
    +'<p class="muted" style="color:#aab6cc">Lige katılmak için ücretsiz hesap gerekir.</p>'
+   +(OL_DAVET?'<p style="color:#8fd694;font-size:12px;margin:6px 0">'+OL_DAVET+' kodlu lige davet edildin. Giriş yap ya da hesap aç; kod hazır gelecek.</p>':'')
    +'<input id="olMail" type="email" placeholder="E-posta">'
    +'<input id="olPass" type="password" placeholder="Şifre (en az 6 karakter)">'
    +'<div class="olErr" id="olErr">'+(msg||"")+'</div>'
@@ -10265,6 +10354,16 @@ async function olHub(){
     +'<button onclick="olJoin()">Lige Katıl</button></div>'
     +'<p style="margin-top:14px"><button class="warn" onclick="olLogout()">Çıkış Yap</button></p>'
     +'<p style="color:#aab6cc;font-size:11px;margin-top:10px">Oyun sürümü: <b>'+SURUM+'</b>. Ligdeki herkes aynı sürümde olmalı; farklıysa sayfayı yenileyin.</p>';
+  if(OL_DAVET){ /* davet linkiyle gelindi */
+    const kod=OL_DAVET,var_=(mems||[]).find(m=>m.leagues&&m.leagues.code===kod);
+    OL_DAVET=null;try{history.replaceState(null,"",location.pathname);}catch(e){}
+    if(var_)return olLobby(var_.leagues.id);
+    body.innerHTML=html;
+    const inp=document.getElementById("olJoinCode"),st=document.getElementById("olStable2"),er=document.getElementById("olErr2");
+    if(inp){inp.value=kod;if(er){er.style.color="#8fd694";er.textContent="Davet edildiğin ligin kodu hazır. Eküri adını yaz ve Lige Katıl'a bas.";}
+      try{inp.closest(".olBox").scrollIntoView({block:"center"});if(st)st.focus();}catch(e){}}
+    return;
+  }
   body.innerHTML=html;
 }
 async function olCreate(){
@@ -10308,6 +10407,17 @@ async function olJoin(){
     olLobby(Ls[0].id);
   }catch(e){err.textContent="Olmadı: "+(/duplicate/i.test(e.message)?"Zaten bu ligdesin veya eküri adı alınmış.":e.message);}
 }
+/* ---- davet linki: ?lig=KOD ile açılan sayfa online ekranına gider, kod hazır gelir ---- */
+let OL_DAVET=null;
+const olDavetLink=kod=>location.origin+location.pathname+"?lig="+kod;
+function olDavetKopyala(kod){
+  const l=olDavetLink(kod),n=document.getElementById("olDavetNot");
+  const tamam=()=>{if(n)n.textContent="Link kopyalandı: "+l;toast("Davet linki kopyalandı");};
+  try{navigator.clipboard.writeText(l).then(tamam,()=>{if(n)n.textContent="Kopyalanamadı, linki elle seç: "+l;});}catch(e){if(n)n.textContent="Kopyalanamadı, linki elle seç: "+l;}
+}
+function olDavetPaylas(kod,ad){try{navigator.share({title:"At Sahibi Menajeri",text:ad+" ligine katıl",url:olDavetLink(kod)}).catch(()=>{});}catch(e){}}
+(function(){try{const k=(new URLSearchParams(location.search).get("lig")||"").trim().toUpperCase();
+  if(/^[A-Z0-9]{6}$/.test(k)){OL_DAVET=k;window.addEventListener("load",()=>setTimeout(()=>{try{if(OL_DAVET)openOnline();}catch(e){}},500));}}catch(e){}})();
 let OL_TIMER=null;
 async function olLobby(lid){
   clearInterval(OL_TIMER);
@@ -10330,6 +10440,8 @@ async function olLobby(lid){
       +'<h2 style="color:var(--gold)">🏆 '+L.name+(ready?' <span style="font-size:11px;color:#8fd694">🤝 HAZIRIZ MODU</span>':'')+'</h2>'
       +'<p style="color:#aab6cc;font-size:11px;margin:4px 0">Arkadaşlarını davet et — lig kodu:</p>'
       +'<div class="olCode">'+L.code+'</div>'
+      +'<p style="margin:6px 0 2px"><button class="sec" onclick="olDavetKopyala(\''+L.code+'\')">Davet linkini kopyala</button>'+(navigator.share?' <button class="sec" onclick="olDavetPaylas(\''+L.code+'\',\''+L.name.replace(/['"\\<>&]/g,"")+'\')">Paylaş</button>':'')+'</p>'
+      +'<p id="olDavetNot" style="color:#aab6cc;font-size:11px;margin:2px 0 8px;word-break:break-all">'+olDavetLink(L.code)+'</p>'
       +'<p style="font-size:13px;margin:8px 0">'+(cd>=SD()?'🏁 Sezon tamamlandı!'
         :ready?'Gün <b>'+cd+'/'+SD()+'</b> koşuldu · Gün '+(cd+1)+' için <b style="color:#e8c96a">'+rdCount+'/'+mems.length+' eküri hazır</b> — herkes hazır olunca koşular koşulur'
         :cd===0?'Sezon başlamadı — ilk koşular <b style="color:#e8c96a">'+olCountdown(left)+'</b> sonra (09:00)'
@@ -10338,6 +10450,7 @@ async function olLobby(lid){
       +mems.map(m=>'<div style="display:flex;align-items:center;gap:8px;justify-content:center;padding:5px 0;border-bottom:1px solid var(--navyL)">'
         +'<span style="width:14px;height:14px;border-radius:3px;background:'+(m.silk1||"#d21f26")+';border:2px solid '+(m.silk2||"#fff")+'"></span>'
         +'<b>'+m.stable+'</b>'+(m.user_id===sbUid()?' <span style="color:#8fd694">(sen)</span>':'')
+        +((m.state&&m.state.v&&m.user_id!==sbUid())?(m.state.sv===SURUM?'':' <span style="color:#ff9a8a;font-size:11px">sürüm: '+(m.state.sv||'eski')+'</span>'):'')
         +(ready&&cd<SD()?(rdSet[m.id]?' <span style="color:#8fd694">✅ hazır</span>':' <span style="color:#aab6cc">⏳ bekleniyor</span>'):'')+'</div>').join("")
       +'<p style="margin-top:16px"><button onclick="olEnter(\''+L.id+'\')" style="padding:11px 26px;font-size:14px">🏇 Lige Gir ▸</button> '
       +'<button class="sec" onclick="olHub()">◂ Liglerim</button></p>'
@@ -10352,7 +10465,7 @@ async function olLobby(lid){
 /* ============ 🌐 ONLINE LİG — OYUN MOTORU ============ */
 const OL_TJK_BAS=Date.parse("2026-12-24T00:00:00Z");
 const OL_V3_BAS=Date.parse("2026-12-25T00:00:00Z"),OL_V3_EPOCH=Date.parse("2026-12-25T00:00:00Z");
-const SURUM="24.12.2026-4"; /* online ligde herkes aynı sürümde olmalı */
+const SURUM="24.12.2026-6"; /* online ligde herkes aynı sürümde olmalı */
 const olSeed=s=>hashStr(OL.lid+"|"+s);
 function olSetOwner(i,name){if(!OL)return;if(OL.ownBak[i]===undefined)OL.ownBak[i]=HORSES[i][5];HORSES[i][5]=name;}
 function olRestoreOwners(){if(!OL)return;Object.keys(OL.ownBak).forEach(i=>{if(HORSES[i])HORSES[i][5]=OL.ownBak[i];});OL.ownBak={};}
@@ -10407,8 +10520,10 @@ async function olEnter(lid){
     OL.purch.forEach(p=>{const m=mems.find(x=>x.id===p.member_id);if(m)olSetOwner(p.horse_idx,m.stable);});
     olCatchUp();
     olOpenDay();
+    G.sv=SURUM;
+    try{OL.izinSor=("Notification" in window)&&Notification.permission==="default"&&!localStorage.getItem("atm_bildirim_soruldu");}catch(e){OL.izinSor=false;}
     show("scrGame");refreshTop();showTab(0);
-    olStartTimer();
+    olStartTimer();olSaveSoon();olSiraBak();olSurumBak();
     toast("🌐 "+L.name+" — Gün "+G.day+"/"+SD()+(OL.mode==="ready"?" · 🤝 herkes 'Günü Bitir' deyince koşulur":" · sıradaki kapanışta koşular otomatik koşulur"));
   }catch(e){
     body.innerHTML='<p class="olErr">Lige girilemedi: '+e.message+'</p><button class="sec" onclick="olHub()">◂ Geri</button>';
@@ -10468,6 +10583,7 @@ function olOpenDay(){ /* açık günün programı + benim mevcut deklarelerim */
   G.entries={};
   OL.ents.filter(e=>e.gday===G.day&&e.member_id===OL.mid)
     .forEach(e=>{(G.entries[e.race_no]=G.entries[e.race_no]||[]).push({h:e.horse_idx,j:e.jockey});});
+  OL.haber=[];try{olHaberCiz();}catch(e){}
 }
 let OLD_TIMER=null,OL_SAVE_T=null;
 async function olPoll(){
@@ -10488,7 +10604,157 @@ async function olPoll(){
     }catch(e){return;}
     olCatchUp();olOpenDay();refreshTop();showTab(G.tab||0);
     toast("🏁 Koşular koşuldu! Gün "+G.day+"/"+SD()+" — sonuçlar Gelen Kutusu ve Sıralamalar'da.");
-  }else refreshTop(); /* sayaç/hazır durumu tazele */
+    olBildirim("Koşular koşuldu","Gün "+(G.olDone||0)+" sonuçları hazır.");
+    try{olIzlemeKur(G.olDone||0);}catch(e){}
+  }else{refreshTop(); /* sayaç/hazır durumu tazele */
+    await olRakipDeklare();}
+  if(!OL||!G||!G.online)return;
+  olSiraBak();
+  OL.pn=(OL.pn||0)+1;if(OL.pn%6===0)olSurumBak(); /* 1-2 dakikada bir */
+}
+/* ===== RAKİP DEKLARE HABERİ (online lig) =====
+   Açık güne başka bir ekürü at kaydedince, sıradaki yoklamada (12-20 sn) ekranın köşesinde haber çıkar; "Koşuya katıl" o koşunun
+   kayıt penceresini açar. Koşu kartında ve günün koşuları özetinde de o koşudaki rakip ekürüler yazar.
+   Yalnız gösterim: koşu sonucu hesabına dokunmaz (kapanışta deklareler zaten sunucudan baştan okunur). */
+const olAnah=e=>e.member_id+"|"+e.gday+"|"+e.race_no+"|"+e.horse_idx;
+const olEkuriAd=mid=>{const m=((OL&&OL.mems)||[]).find(x=>x.id===mid);return m?m.stable:"Bir ekürü";};
+const olRakipler=rid=>(G&&G.online&&OL)?OL.ents.filter(e=>e.gday===G.day&&e.race_no===rid&&e.member_id!==OL.mid):[];
+async function olRakipDeklare(){
+  if(!OL||!G||!G.online||(G.olDone||0)>=SD())return;
+  const gun=G.day;let gelen;
+  try{gelen=await sb("GET","entries?league_id=eq."+OL.lid+"&gday=eq."+gun+"&select=gday,race_no,member_id,horse_idx,jockey,perf,created_at");}catch(e){return;}
+  if(!OL||!G||!G.online||G.day!==gun||!Array.isArray(gelen))return;
+  const bilinen=new Set(OL.ents.map(olAnah));
+  const yeni=gelen.filter(e=>e.gday===gun&&!bilinen.has(olAnah(e)));
+  if(!yeni.length)return;
+  yeni.forEach(e=>OL.ents.push(e));
+  const rakip=yeni.filter(e=>e.member_id!==OL.mid);
+  if(!rakip.length)return;
+  if(!OL.mems.some(m=>m.id===rakip[0].member_id)){ /* lige sonradan katılan ekürünün adı */
+    try{OL.mems=await sb("GET","members?league_id=eq."+OL.lid+"&select=id,user_id,stable,silk1,silk2");}catch(e){}
+  }
+  olBildirim(olEkuriAd(rakip[0].member_id)+" kayıt yaptı",((G.program.races.find(x=>x.id===rakip[0].race_no)||{}).name||"Bir koşu")+", atı "+HORSES[rakip[0].horse_idx][0]);
+  OL.haber=(OL.haber||[]).concat(rakip.map(e=>({k:olAnah(e),gun:e.gday,rid:e.race_no,mid:e.member_id,h:e.horse_idx,j:e.jockey}))).slice(-4);
+  olHaberCiz();
+  /* program sekmesi açıksa ve kayıt penceresi açık değilse rakip satırları tazelensin */
+  const mb=document.getElementById("modalBg");
+  if(G.tab===5&&!(mb&&mb.classList.contains("show"))&&document.getElementById("scrGame").classList.contains("active")){const y=window.scrollY;showTab(5);window.scrollTo(0,y);}
+}
+function olHaberCiz(){
+  let k=document.getElementById("olHaber");
+  if(!k){k=document.createElement("div");k.id="olHaber";k.setAttribute("role","status");k.setAttribute("aria-live","polite");document.body.appendChild(k);}
+  const canli=OL&&G&&G.online;
+  const L=(canli&&OL.haber||[]).filter(n=>n.gun===G.day&&G.program&&G.program.races.find(r=>r.id===n.rid&&!r.done));
+  if(OL)OL.haber=L;
+  /* koşu ya da tekrar izlenirken araya girmesin: ana oyun ekranına dönünce gösterilir */
+  if(!canli||!document.getElementById("scrGame").classList.contains("active")){k.innerHTML="";return;}
+  const P=[];
+  /* 1) sürüm farkı */
+  if((OL.surumFark||[]).length&&!OL.surumKapat){
+    const benEski=OL.surumFark.some(f=>surumNo(f.sv)>surumNo(SURUM));
+    P.push('<div class="olHb olHbUyari"><b>Sürüm farkı var</b><br>'+OL.surumFark.map(f=>f.ad+': '+(f.sv||'eski sürüm')).join(', ')+'<br><span class="olHbAlt">Sen: '+SURUM+'. Sürümler farklıyken koşu sonuçları tutmayabilir.</span>'
+      +'<div class="olHbDg">'+(benEski?'<button onclick="location.reload()">Sayfamı yenile</button>':'<span class="olHbAlt">Ondan sayfasını yenilemesini iste</span>')+'<button class="sec" onclick="OL.surumKapat=1;olHaberCiz()">Kapat</button></div></div>');
+  }
+  /* 2) tarayıcı bildirimi izni: bir kez sorulur */
+  if(OL.izinSor){
+    P.push('<div class="olHb">Sıra sana gelince ya da koşular koşulunca bildirim ister misin?<br><span class="olHbAlt">Oyun arka sekmedeyken haber verir.</span>'
+      +'<div class="olHbDg"><button onclick="olIzinVer(1)">Bildirimleri aç</button><button class="sec" onclick="olIzinVer(0)">İstemiyorum</button></div></div>');
+  }
+  /* 3) sıra sende */
+  if(OL.sira){
+    P.push('<div class="olHb"><b>Herkes hazır, seni bekliyorlar</b><br><span class="olHbAlt">Gün '+G.day+': sen de bitirince koşular koşulur.</span>'
+      +'<div class="olHbDg"><button onclick="olReady()">Günü bitir</button></div></div>');
+  }
+  /* 4) birlikte izleme */
+  if(OL.izle){
+    const z=OL.izle,kalan=Math.max(0,Math.ceil((z.t0-Date.now())/1000));
+    P.push('<div class="olHb"><b>Gün '+z.day+' koşuldu</b><br><span class="olHbKosu">'+z.ad+'</span><br><span class="olHbAlt">'+z.ekuri+'</span><br>'
+      +(z.basladi?'Günün koşusu başladı.<div class="olHbDg"><button onclick="olIzleAc()">Hemen izle</button><button class="sec" onclick="olIzleKapat()">Kapat</button></div>'
+        :z.katil?'Birlikte izleme <b id="olIzleSay">'+kalan+'</b> sn sonra başlıyor.<div class="olHbDg"><button class="sec" onclick="OL.izle.katil=false;olHaberCiz()">Şimdi değil</button></div>'
+        :'Diğerleri <b id="olIzleSay">'+kalan+'</b> sn sonra izlemeye başlıyor.<div class="olHbDg"><button onclick="OL.izle.katil=true;olHaberCiz()">Birlikte izle</button><button class="sec" onclick="olIzleKapat()">Kapat</button></div>')
+      +'</div>');
+  }
+  /* 5) rakip kayıtları */
+  L.forEach(n=>{const r=G.program.races.find(x=>x.id===n.rid),ben=(G.entries[n.rid]||[]).length,uy=myEligible(r).length;
+    P.push('<div class="olHb"><b>'+olEkuriAd(n.mid)+'</b> bir koşuya at kaydetti<br><span class="olHbKosu">'+r.name+'</span><br>'
+      +'<span class="olHbAlt">'+TRACKS[r.track]+', '+r.dist+'m '+r.srf+', atı '+HORSES[n.h][0]+'</span>'
+      +'<div class="olHbDg">'+(ben?'<span class="olHbAlt">Sen de bu koşudasın</span>':uy?'<button onclick="olKatil('+n.rid+',\''+n.k+'\')">Koşuya katıl</button>':'<span class="olHbAlt">Bu koşuya uygun atın yok</span>')
+      +'<button class="sec" onclick="olHaberKapat(\''+n.k+'\')">Kapat</button></div></div>');});
+  k.innerHTML=P.join("");
+}
+/* ---- tarayıcı bildirimi ve sekme başlığı ---- */
+const BASLIK0=document.title;
+function olBildirim(baslik,metin){try{if(document.hidden&&("Notification" in window)&&Notification.permission==="granted")new Notification(baslik,{body:metin,tag:"atmenajer"});}catch(e){}}
+function olIzinVer(evet){
+  try{localStorage.setItem("atm_bildirim_soruldu","1");}catch(e){}
+  if(OL)OL.izinSor=false;olHaberCiz();
+  if(evet){try{const pr=Notification.requestPermission();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}}
+}
+/* ---- kim bekleniyor (hazırız modu) ---- */
+function olBekleyenler(){
+  if(!OL||OL.mode!=="ready")return null;
+  const d=olClosed()+1;if(d>SD())return null;
+  const rd={};(OL.readies||[]).forEach(r=>{if(r.gday===d)rd[r.member_id]=1;});
+  return {gun:d,hazir:OL.mems.filter(m=>rd[m.id]),bekle:OL.mems.filter(m=>!rd[m.id])};
+}
+function olSiraBak(){
+  if(!OL||!G||!G.online)return;
+  const b=olBekleyenler();
+  const sira=!!(b&&OL.mems.length>1&&b.bekle.length===1&&b.bekle[0].id===OL.mid);
+  if(sira&&OL.siraGun!==b.gun){OL.siraGun=b.gun;olBildirim("Sıra sende","Herkes hazır. Gün "+b.gun+" için seni bekliyorlar.");}
+  if(sira!==!!OL.sira){OL.sira=sira;olHaberCiz();}
+  document.title=(sira?"(Sıra sende) ":"")+BASLIK0;
+  try{hero();}catch(e){}
+}
+/* ---- sürüm uyarısı: herkes kendi sürümünü lig kaydına yazar, diğerleri okur ---- */
+const surumNo=v=>{const m=/^(\d+)\.(\d+)\.(\d+)-(\d+)$/.exec(v||"");return m?(+m[3]*10000+ +m[2]*100+ +m[1])*1000+ +m[4]:0;};
+async function olSurumBak(){
+  if(!OL||!G||!G.online)return;
+  let rows;
+  try{rows=await sb("GET","members?league_id=eq."+OL.lid+"&select=id,stable,sv:state->>sv,v:state->>v");}catch(e){return;}
+  if(!OL||!Array.isArray(rows))return;
+  /* v dolu = o ekürü lige en az bir kez girmiş; sv boşsa sürüm yazmayan eski bir sürümle oynamış demektir */
+  const fark=rows.filter(m=>m.id!==OL.mid&&m.v&&m.sv!==SURUM).map(m=>({ad:m.stable,sv:m.sv||""}));
+  const eski=JSON.stringify(OL.surumFark||[]);OL.surumFark=fark;
+  if(JSON.stringify(fark)!==eski){OL.surumKapat=0;olHaberCiz();}
+}
+/* ---- birlikte izleme: gün kapanınca "günün koşusu" herkeste aynı anda başlar ----
+   Başlangıç anı herkesin sunucudan okuduğu kapanış anına göre hesaplanır (kapanış + 30 sn), böylece ayrı ayrı haberleşmeye gerek kalmaz.
+   Günün koşusu: lig ekürülerinden en çok atın koştuğu koşu; eşitlikte ikramiyesi yüksek olan. Kimse kayıt yapmadıysa izleme kurulmaz. */
+let OL_IZLE_T=null;
+function olIzlemeKur(gun){
+  if(!OL||!G||!G.online)return;
+  const reps=(G.olReps||{})[gun]||[];let en=-1,enN=0;
+  reps.forEach((r,ix)=>{const n=r.rs.filter(e=>e.st||e.mine).length;if(n>enN||(n===enN&&n>0&&r.purse>reps[en].purse)){en=ix;enN=n;}});
+  if(en<0||!enN)return;
+  const t0=olDayCloseAt(gun)+30000;
+  if(!isFinite(t0)||Date.now()>t0+120000)return; /* lige sonradan giren için eski günün izlemesi kurulmaz */
+  const r=reps[en],ek=[...new Set(r.rs.filter(e=>e.st||e.mine).map(e=>e.st||G.stable))].sort((x,y)=>x.localeCompare(y,"tr")); /* bitiş sırası belli olmasın diye ada göre */
+  OL.izle={day:gun,idx:en,t0,katil:true,basladi:false,ad:r.name,ekuri:ek.join(", ")+(ek.length>1?" karşı karşıya":" koşuyor")};
+  clearInterval(OL_IZLE_T);OL_IZLE_T=setInterval(olIzleTik,500);olHaberCiz();
+}
+function olIzleTik(){
+  if(!OL||!OL.izle){clearInterval(OL_IZLE_T);OL_IZLE_T=null;return;}
+  const z=OL.izle,now=Date.now();
+  if(!z.basladi&&now>=z.t0){
+    z.basladi=true;
+    const mb=document.getElementById("modalBg");
+    if(z.katil&&document.getElementById("scrGame").classList.contains("active")&&!(mb&&mb.classList.contains("show"))){olIzleAc();return;}
+    olHaberCiz();return;
+  }
+  if(now>z.t0+120000){olIzleKapat();return;}
+  const sp=document.getElementById("olIzleSay");if(sp)sp.textContent=Math.max(0,Math.ceil((z.t0-now)/1000));
+}
+function olIzleAc(){if(!OL||!OL.izle)return;const z=OL.izle;OL.izle=null;clearInterval(OL_IZLE_T);OL_IZLE_T=null;olHaberCiz();olWatch(z.day,z.idx);}
+function olIzleKapat(){if(OL)OL.izle=null;clearInterval(OL_IZLE_T);OL_IZLE_T=null;olHaberCiz();}
+function olHaberKapat(k){if(OL)OL.haber=(OL.haber||[]).filter(n=>n.k!==k);olHaberCiz();}
+function olKatil(rid,k){
+  olHaberKapat(k);
+  if(!G||!G.program)return;
+  const r=G.program.races.find(x=>x.id===rid);if(!r||r.done)return toast("Bu koşunun kaydı kapandı.");
+  if(!document.getElementById("scrGame").classList.contains("active"))return;
+  showTab(5);kosuyaGit(rid);
+  if(myEligible(r).length)openEntry(rid);else toast("Bu koşuya uygun atın yok.");
 }
 function olStartTimer(){
   clearInterval(OLD_TIMER);
@@ -10533,6 +10799,7 @@ function olSaveSoon(){
 function olFlushNow(){
   if(!G||!G.online||!OL)return;
   clearTimeout(OL_SAVE_T);
+  G.sv=SURUM; /* sürüm uyarısı için: diğer ekürüler bu alanı okur */
   try{localStorage.setItem("atmol_"+OL.mid,JSON.stringify(G));}catch(e){}
   sb("PATCH","members?id=eq."+OL.mid,{state:G,updated_at:new Date().toISOString()}).catch(()=>{});
 }
@@ -10739,7 +11006,8 @@ function hero(){
   try{const t=document.getElementById("hbTitle");if(!t||typeof G==="undefined"||!G)return;
     const b=document.getElementById("tab"+G.tab);
     t.textContent=b?b.textContent.replace(/\(\d+\)/g,"").replace(/[^\p{L}\p{N}&\s]/gu,"").trim():"";
-    document.getElementById("hbSub").textContent=G.stable+", "+G.year+" sezonu, "+G.day+". gün";silks();fotoGun();}catch(e){}
+    const ob=(G.online&&typeof olBekleyenler==="function")?olBekleyenler():null;
+    document.getElementById("hbSub").textContent=G.stable+", "+G.year+" sezonu, "+G.day+". gün"+(ob&&OL.mems.length>1?(ob.bekle.length?". Günü bitirmesi beklenen: "+ob.bekle.map(m=>m.id===OL.mid?"sen":m.stable).join(", "):". Herkes hazır"):"");silks();fotoGun();}catch(e){}
 }
 /* ===== Hipodrom fotoğrafları =====
    index.html'in yanındaki "foto" klasörüne aşağıdaki adlarla konan JPEG'ler kendiliğinden kullanılır (kod değişikliği gerekmez):
@@ -10771,11 +11039,12 @@ function fotoMenu(){if(!fotoHazir)return;const ay=new Date().getMonth()+1,mevsim
   hepsi.forEach(a=>{const im=new Image();im.onload=()=>{if(im.naturalWidth>=600)FOTO_VAR[a]=1;bitti();};im.onerror=bitti;im.src="foto/"+a+".jpg";});})();
 if(typeof pickSilk==="function"){const _ps=pickSilk;window.pickSilk=function(){const r=_ps.apply(this,arguments);try{silks(PICK1,PICK2);}catch(e){}return r;};}
 if(typeof showTab==="function"){const _st=showTab;window.showTab=function(n){const r=_st.apply(this,arguments);hero();return r;};}
+window.hero=hero; /* online yoklama (kim bekleniyor satırı) bu bloğun dışından çağırır */
 /* büyük yarış dosyaları (at modeli 1,2 MB, hipodrom sesi 0,3 MB, spiker 0,6 MB) ana menüyü bekletmesin:
    kariyer ekranı açılınca 1,5 sn sonra arka planda, koşu ekranı açılınca beklemeden istenir */
 function yarisDosyalari(){if(window.__yd)return;window.__yd=1;
   [["raceStockFile","./race-horse-v1.js"],["trackAudio","./hipodrom-ses-v1.js"],["spikerFile","./spiker-v1.js"]].forEach(d=>{const e=document.getElementById(d[0]);if(e&&!e.getAttribute("src")){e.async=true;e.src=d[1];}});}
-if(typeof show==="function"){const _sh=show;window.show=function(id){const r=_sh.apply(this,arguments);document.body.classList.toggle("inGame",id==="scrGame"||id==="scrRace");if(id==="scrGame"){hero();setTimeout(yarisDosyalari,1500);}else if(id==="scrRace")yarisDosyalari();else if(id==="scrSaves")fotoMenu();return r;};}
+if(typeof show==="function"){const _sh=show;window.show=function(id){const r=_sh.apply(this,arguments);document.body.classList.toggle("inGame",id==="scrGame"||id==="scrRace");if(id==="scrGame"){hero();setTimeout(yarisDosyalari,1500);}else if(id==="scrRace")yarisDosyalari();else if(id==="scrSaves")fotoMenu();try{olHaberCiz();}catch(e){}return r;};}
 if(typeof showHorse==="function"){const _sp=showHorse;window.showHorse=function(){const r=_sp.apply(this,arguments);try{document.getElementById("hbTitle").textContent="At profili";}catch(e){}return r;};}
 /* Arka plan artık fotoğraf. Çizim manzaraya dönmek için: apply(); */
 })();

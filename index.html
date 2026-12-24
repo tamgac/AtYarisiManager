@@ -10465,8 +10465,8 @@ async function olLobby(lid){
 }
 /* ============ 🌐 ONLINE LİG — OYUN MOTORU ============ */
 const OL_TJK_BAS=Date.parse("2026-12-24T00:00:00Z");
-const OL_V3_BAS=Date.parse("2026-12-25T00:00:00Z"),OL_V3_EPOCH=Date.parse("2026-12-25T00:00:00Z");
-const SURUM="24.12.2026-7"; /* online ligde herkes aynı sürümde olmalı */
+const OL_V3_BAS=Date.parse("2026-12-24T00:00:00Z"),OL_V3_EPOCH=Date.parse("2026-12-24T06:00:00Z"); /* 24 Aralık 2026 ve sonrasında kurulan ligler */
+const SURUM="24.12.2026-8"; /* online ligde herkes aynı sürümde olmalı */
 const olSeed=s=>hashStr(OL.lid+"|"+s);
 function olSetOwner(i,name){if(!OL)return;if(OL.ownBak[i]===undefined)OL.ownBak[i]=HORSES[i][5];HORSES[i][5]=name;}
 function olRestoreOwners(){if(!OL)return;Object.keys(OL.ownBak).forEach(i=>{if(HORSES[i])HORSES[i][5]=OL.ownBak[i];});OL.ownBak={};}
@@ -10497,8 +10497,8 @@ async function olEnter(lid){
     let rds=[];
     if(L.mode==="ready"){try{rds=await sb("GET","readies?league_id=eq."+lid+"&select=gday,member_id,created_at");}catch(e){rds=[];}}
     OL={lid,mid:me.id,code:L.code,name:L.name,epoch:L.epoch,mode:L.mode||"clock",readies:rds,mems,purch,ents,ownBak:{}};
-    /* veri sürümü 3 (güncel kadro + gerçek koşu sınıfları): 25 Aralık 2026 ve sonrasında kurulan ligler.
-       Kuruluş anı sunucuda yoksa sezon başlangıcına bakılır (25 Aralık ve sonrası). */
+    /* veri sürümü 3 (güncel kadro + gerçek koşu sınıfları): 24 Aralık 2026 ve sonrasında kurulan ligler.
+       Kuruluş anı sunucuda yoksa sezon başlangıcına bakılır (24 Aralık 09:00 ve sonrası). */
     const olKur=Date.parse(L.created_at||"")||0;
     applyYear(L.y0||2026,false,((olKur?olKur>=OL_V3_BAS:Date.parse(L.epoch)>=OL_V3_EPOCH)?3:2));
     /* 24 Aralık 2026 ve sonrasında kurulan ligler genişletilmiş at listesiyle (TJK bloğu) oynanır; eski ligler 1.000 atlık listede kalır.

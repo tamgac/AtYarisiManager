@@ -10300,7 +10300,60 @@ function olLoginView(msg){
    +'<input id="olPass" type="password" placeholder="Şifre (en az 6 karakter)">'
    +'<div class="olErr" id="olErr">'+(msg||"")+'</div>'
    +'<button onclick="olLogin()" style="padding:10px 26px">Giriş Yap</button> '
-   +'<button class="sec" onclick="olSignup()" style="padding:10px 26px">Yeni Hesap Aç</button></div>';
+   +'<button class="sec" onclick="olSignup()" style="padding:10px 26px">Yeni Hesap Aç</button>'
+   +'<p style="margin-top:12px"><button class="sec" onclick="olSifreUnuttum()" style="border:0;background:none;color:#aab6cc;text-decoration:underline;padding:4px">Şifremi unuttum</button></p></div>';
+}
+/* ===== ŞİFREMİ UNUTTUM =====
+   1) E-posta yazılıp "Şifremi unuttum"a basılır: Supabase o adrese yenileme linki yollar.
+   2) Linke basan kişi oyuna "#access_token=...&type=recovery" ile döner; aşağıdaki blok bunu yakalar ve yeni şifre ekranını açar.
+   3) Yeni şifre o tek kullanımlık anahtarla kaydedilir, ardından normal giriş yapılır.
+   Supabase tarafında gerekenler: Authentication > URL Configuration'da Site URL oyunun adresi olmalı; e-postaların herkese gitmesi için özel SMTP gerekir. */
+let OL_KURTAR=null;
+async function olSifreUnuttum(){
+  const m=(document.getElementById("olMail").value||"").trim(),err=document.getElementById("olErr");
+  err.style.color="";
+  if(!m)return err.textContent="Önce e-posta adresini yaz, sonra Şifremi unuttum'a bas.";
+  err.textContent="Gönderiliyor...";
+  try{
+    await sbAuth("recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email:m});
+    err.style.color="#8fd694";
+    err.textContent="Bu adresle bir hesap varsa şifre yenileme linki gönderildi: "+m+". Gelen kutuna ve spam klasörüne bak; linke basınca yeni şifreni burada belirlersin.";
+  }catch(e){err.textContent="Gönderilemedi: "+(/rate|security purposes|seconds/i.test(e.message)?"çok sık denendi, bir dakika sonra yeniden dene.":e.message);}
+}
+(function(){try{
+  const h=new URLSearchParams((location.hash||"").replace(/^#/,""));
+  if(h.get("type")==="recovery"&&h.get("access_token"))OL_KURTAR={tok:h.get("access_token")};
+  else if(h.get("error_code")||h.get("error_description"))OL_KURTAR={hata:1};
+  if(OL_KURTAR){
+    try{history.replaceState(null,"",location.pathname);}catch(e){}
+    window.addEventListener("load",()=>setTimeout(()=>{try{show("scrOnline");olSifreYeniView();}catch(e){}},500));
+  }
+}catch(e){}})();
+function olSifreYeniView(){
+  if(!OL_KURTAR||OL_KURTAR.hata){OL_KURTAR=null;return olLoginView("Şifre yenileme linki geçersiz ya da süresi dolmuş. E-postanı yazıp yeniden Şifremi unuttum'a bas.");}
+  document.getElementById("olBody").innerHTML=
+   '<div class="olBox"><h2 style="color:var(--gold);margin-bottom:6px">Yeni şifre belirle</h2>'
+   +'<input id="olYeni1" type="password" autocomplete="new-password" placeholder="Yeni şifre (en az 6 karakter)">'
+   +'<input id="olYeni2" type="password" autocomplete="new-password" placeholder="Yeni şifre (tekrar)">'
+   +'<div class="olErr" id="olErr"></div>'
+   +'<button onclick="olSifreKaydet()" style="padding:10px 26px">Şifreyi kaydet</button> '
+   +'<button class="sec" onclick="OL_KURTAR=null;olLoginView()" style="padding:10px 26px">Vazgeç</button></div>';
+}
+async function olSifreKaydet(){
+  const p=document.getElementById("olYeni1").value,p2=document.getElementById("olYeni2").value,err=document.getElementById("olErr");
+  if(p.length<6)return err.textContent="Şifre en az 6 karakter olmalı.";
+  if(p!==p2)return err.textContent="İki şifre aynı değil.";
+  if(!OL_KURTAR)return olLoginView();
+  err.textContent="Kaydediliyor...";
+  try{
+    const r=await fetch(SB_URL+"/auth/v1/user",{method:"PUT",headers:{apikey:SB_KEY,Authorization:"Bearer "+OL_KURTAR.tok,"Content-Type":"application/json"},body:JSON.stringify({password:p})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.msg||j.error_description||j.message||("Hata "+r.status));
+    OL_KURTAR=null;
+    const mail=j.email||(j.user&&j.user.email)||"";
+    if(mail){try{SBS=await sbAuth("token?grant_type=password",{email:mail,password:p});sbSaveSes();return olHub();}catch(e){}}
+    olLoginView("Şifren değişti. Yeni şifrenle giriş yap.");
+  }catch(e){err.textContent="Kaydedilemedi: "+e.message+" Link eskimiş olabilir; yeniden Şifremi unuttum'a bas.";}
 }
 async function olLogin(){
   const m=document.getElementById("olMail").value.trim(),p=document.getElementById("olPass").value;
@@ -10323,10 +10376,11 @@ async function olHub(){
   const body=document.getElementById("olBody");
   body.innerHTML='<p style="color:#aab6cc">Liglerin yükleniyor...</p>';
   let mems;
-  try{mems=await sb("GET","members?user_id=eq."+sbUid()+"&select=id,stable,league_id,leagues(id,code,name,epoch,y0,mode)");}
+  /* leagues!league_id: readies tablosu eklendikten sonra members ile leagues arasında iki ilişki var; hangisi olduğu açıkça yazılmazsa sunucu sorguyu reddediyor */
+  try{mems=await sb("GET","members?user_id=eq."+sbUid()+"&select=id,stable,league_id,leagues!league_id(id,code,name,epoch,y0,mode)");}
   catch(e){
     /* mode kolonu henüz eklenmemişse eski sorguyla devam et */
-    try{mems=await sb("GET","members?user_id=eq."+sbUid()+"&select=id,stable,league_id,leagues(id,code,name,epoch,y0)");}
+    try{mems=await sb("GET","members?user_id=eq."+sbUid()+"&select=id,stable,league_id,leagues!league_id(id,code,name,epoch,y0)");}
     catch(e2){return olLoginView("Bağlantı sorunu: "+e2.message);}
   }
   let html='';
@@ -10466,7 +10520,7 @@ async function olLobby(lid){
 /* ============ 🌐 ONLINE LİG — OYUN MOTORU ============ */
 const OL_TJK_BAS=Date.parse("2026-12-24T00:00:00Z");
 const OL_V3_BAS=Date.parse("2026-12-24T00:00:00Z"),OL_V3_EPOCH=Date.parse("2026-12-24T06:00:00Z"); /* 24 Aralık 2026 ve sonrasında kurulan ligler */
-const SURUM="24.12.2026-8"; /* online ligde herkes aynı sürümde olmalı */
+const SURUM="24.12.2026-9"; /* online ligde herkes aynı sürümde olmalı */
 const olSeed=s=>hashStr(OL.lid+"|"+s);
 function olSetOwner(i,name){if(!OL)return;if(OL.ownBak[i]===undefined)OL.ownBak[i]=HORSES[i][5];HORSES[i][5]=name;}
 function olRestoreOwners(){if(!OL)return;Object.keys(OL.ownBak).forEach(i=>{if(HORSES[i])HORSES[i][5]=OL.ownBak[i];});OL.ownBak={};}

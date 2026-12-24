@@ -10290,11 +10290,65 @@ async function olReady(){
   }
 }
 /* --- ONLINE LİG ARAYÜZÜ --- */
-function openOnline(){show("scrOnline");sbLoadSes();SBS?olHub():olLoginView();}
+/* ===== OYUNCU KODU: e-posta ve şifre sormadan giriş =====
+   Online ekranı ilk açıldığında bu cihaza rastgele 12 haneli bir oyuncu kodu üretilir ve arka planda o koda bağlı bir hesap açılır.
+   Oyuncu hiçbir şey yazmadan liglerini görür; lige girmek için lig kodu ve eküri adı yeter. Kod bu cihazda saklanır.
+   Başka cihazda aynı ekürülerle devam etmek isteyen oyuncu kodunu yazar. Eski e-postalı hesaplar "E-posta hesabıyla gir" ile çalışmaya devam eder.
+   Sunucu tarafı aynı e-posta+şifre girişini kullanır: adres kimseye ait olamayacak ".invalid" alanında koddan türetilir, hiçbir e-posta gönderilmez. */
+const OL_KOD_ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789"; /* karışan harfler yok: I, L, O, 0, 1 */
+const olKodTemiz=k=>String(k||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const olKodYaz=k=>olKodTemiz(k).replace(/(.{4})(?=.)/g,"$1-");
+function olKodOku(){try{const k=olKodTemiz(localStorage.getItem("atmKod"));return k.length===12?k:"";}catch(e){return "";}}
+function olKodUret(){const b=new Uint8Array(12);(window.crypto||window.msCrypto).getRandomValues(b);return Array.from(b,x=>OL_KOD_ABC[x%OL_KOD_ABC.length]).join("");}
+const olKodKimlik=k=>({email:"o-"+k.toLowerCase()+"@oyuncu.atmenajer.invalid",password:"AtM!"+k+"#"+k.split("").reverse().join("")});
+async function olKodGiris(kod,yeni){
+  const k=olKodTemiz(kod),c=olKodKimlik(k);
+  if(yeni){const j=await sbAuth("signup",c);SBS=(j&&j.access_token)?j:await sbAuth("token?grant_type=password",c);}
+  else SBS=await sbAuth("token?grant_type=password",c);
+  sbSaveSes();try{localStorage.setItem("atmKod",k);}catch(e){}
+}
+async function olOtoGiris(){
+  const body=document.getElementById("olBody");
+  body.innerHTML='<p style="color:#aab6cc">Bağlanıyor...</p>';
+  const k=olKodOku();
+  try{
+    if(k)await olKodGiris(k,false);else await olKodGiris(olKodUret(),true);
+    olHub();
+  }catch(e){
+    body.innerHTML='<div class="olBox"><h2 style="color:var(--gold);margin-bottom:6px">Bağlanılamadı</h2><p class="olErr">'+(k&&/invalid|credentials/i.test(e.message)?"Bu cihazdaki oyuncu kodu sunucuda bulunamadı.":e.message)+'</p>'
+      +'<button onclick="olOtoGiris()" style="padding:10px 26px">Yeniden dene</button> <button class="sec" onclick="olKodView()" style="padding:10px 26px">Oyuncu kodumu gir</button> <button class="sec" onclick="olLoginView()" style="padding:10px 26px">E-posta hesabıyla gir</button></div>';
+  }
+}
+function olKodView(msg){
+  const k=olKodOku();
+  document.getElementById("olBody").innerHTML=
+   '<div class="olBox"><h2 style="color:var(--gold);margin-bottom:6px">Oyuncu kodunla gir</h2>'
+   +'<p class="muted" style="color:#aab6cc">Başka cihazdaki ekürülerinle devam etmek için o cihazda yazan 12 haneli oyuncu kodunu yaz.</p>'
+   +(k?'<p style="color:#aab6cc;font-size:11px;margin:6px 0">Bu cihazdaki kod: <b>'+olKodYaz(k)+'</b>. Başka kodla girersen bu kod cihazdan silinir; lazımsa önce not al.</p>':'')
+   +'<input id="olKodIn" maxlength="14" placeholder="XXXX-XXXX-XXXX" style="text-transform:uppercase" autocomplete="off">'
+   +'<div class="olErr" id="olErr">'+(msg||"")+'</div>'
+   +'<button onclick="olKodGonder()" style="padding:10px 26px">Devam et</button> '
+   +'<button class="sec" onclick="olGeri()" style="padding:10px 26px">Geri</button>'
+   +'<p style="margin-top:12px"><button class="sec" onclick="olLoginView()" style="border:0;background:none;color:#aab6cc;text-decoration:underline;padding:4px">E-posta hesabıyla gir</button></p></div>';
+}
+function olGeri(){sbLoadSes();if(SBS)olHub();else olOtoGiris();}
+async function olKodGonder(){
+  const k=olKodTemiz(document.getElementById("olKodIn").value),err=document.getElementById("olErr");
+  if(k.length!==12)return err.textContent="Oyuncu kodu 12 haneli olmalı.";
+  err.textContent="Giriş yapılıyor...";
+  try{await olKodGiris(k,false);olHub();}
+  catch(e){err.textContent=/invalid|credentials/i.test(e.message)?"Bu kodla hesap bulunamadı. Harfleri kontrol et.":"Giriş yapılamadı: "+e.message;}
+}
+function olKodKopyala(){
+  const k=olKodYaz(olKodOku());
+  try{navigator.clipboard.writeText(k).then(()=>toast("Oyuncu kodu kopyalandı"),()=>toast("Kopyalanamadı, kodu elle not al"));}catch(e){toast("Kopyalanamadı, kodu elle not al");}
+}
+function openOnline(){show("scrOnline");sbLoadSes();SBS?olHub():olOtoGiris();}
 function olLoginView(msg){
   document.getElementById("olBody").innerHTML=
-   '<div class="olBox"><h2 style="color:var(--gold);margin-bottom:6px">Giriş / Kayıt</h2>'
-   +'<p class="muted" style="color:#aab6cc">Lige katılmak için ücretsiz hesap gerekir.</p>'
+   '<div class="olBox"><h2 style="color:var(--gold);margin-bottom:6px">E-posta hesabıyla giriş</h2>'
+   +'<p class="muted" style="color:#aab6cc">E-postayla açtığın eski hesap için. Yeni başlıyorsan e-postaya gerek yok.</p>'
+   +'<p style="margin:8px 0"><button onclick="olOtoGiris()" style="padding:8px 18px">E-postasız devam et</button> <button class="sec" onclick="olKodView()" style="padding:8px 18px">Oyuncu kodum var</button></p>'
    +(OL_DAVET?'<p style="color:#8fd694;font-size:12px;margin:6px 0">'+OL_DAVET+' kodlu lige davet edildin. Giriş yap ya da hesap aç; kod hazır gelecek.</p>':'')
    +'<input id="olMail" type="email" placeholder="E-posta">'
    +'<input id="olPass" type="password" placeholder="Şifre (en az 6 karakter)">'
@@ -10358,7 +10412,7 @@ async function olSifreKaydet(){
 async function olLogin(){
   const m=document.getElementById("olMail").value.trim(),p=document.getElementById("olPass").value;
   const err=document.getElementById("olErr");err.textContent="Giriş yapılıyor...";
-  try{SBS=await sbAuth("token?grant_type=password",{email:m,password:p});sbSaveSes();olHub();}
+  try{SBS=await sbAuth("token?grant_type=password",{email:m,password:p});sbSaveSes();try{localStorage.setItem("atmKodYedek",localStorage.getItem("atmKod")||"");localStorage.removeItem("atmKod");}catch(e){}olHub();}
   catch(e){err.textContent="Giriş başarısız: "+e.message;}
 }
 async function olSignup(){
@@ -10368,7 +10422,7 @@ async function olSignup(){
   err.textContent="Hesap açılıyor...";
   try{
     await sbAuth("signup",{email:m,password:p});
-    SBS=await sbAuth("token?grant_type=password",{email:m,password:p});sbSaveSes();olHub();
+    SBS=await sbAuth("token?grant_type=password",{email:m,password:p});sbSaveSes();try{localStorage.setItem("atmKodYedek",localStorage.getItem("atmKod")||"");localStorage.removeItem("atmKod");}catch(e){}olHub();
   }catch(e){err.textContent="Olmadı: "+e.message;}
 }
 function olLogout(){SBS=null;sbSaveSes();olLoginView("Çıkış yapıldı.");}
@@ -10394,7 +10448,13 @@ async function olHub(){
         +'<button class="sec" onclick="event.stopPropagation();olLobby(\''+L.id+'\')">Lobi ▸</button></div>';
     });
   }else html+='<p style="color:#aab6cc;margin:14px 0">Henüz bir ligde değilsin.</p>';
-  html+='<div class="olBox" style="margin-top:18px"><h3 style="color:var(--gold)">Lig Kur</h3>'
+  const benimKod=olKodOku();
+  html+='<div class="olBox" style="margin-top:18px"><h3 style="color:var(--gold)">Lig koduyla katıl</h3>'
+    +'<input id="olJoinCode" maxlength="6" placeholder="6 haneli lig kodu" style="text-transform:uppercase">'
+    +'<input id="olStable2" maxlength="24" placeholder="Eküri adın">'
+    +'<div class="olErr" id="olErr2"></div>'
+    +'<button onclick="olJoin()">Lige Katıl</button></div>'
+    +'<div class="olBox" style="margin-top:14px"><h3 style="color:var(--gold)">Lig Kur</h3>'
     +'<input id="olLgName" maxlength="24" placeholder="Lig adı (örn. Kanka Ligi)">'
     +'<input id="olStable1" maxlength="24" placeholder="Eküri adın">'
     +'<select id="olMode" style="width:100%;margin:6px 0;padding:8px">'
@@ -10402,12 +10462,12 @@ async function olHub(){
     +'<option value="ready">🤝 Hazırız modu (FM tarzı) — herkes "Günü Bitir" deyince gün geçer</option></select>'
     +'<div class="olErr" id="olErr1"></div>'
     +'<button onclick="olCreate()">Ligi Kur (sezon hemen başlar)</button></div>'
-    +'<div class="olBox" style="margin-top:14px"><h3 style="color:var(--gold)">Koda Katıl</h3>'
-    +'<input id="olJoinCode" maxlength="6" placeholder="6 haneli lig kodu" style="text-transform:uppercase">'
-    +'<input id="olStable2" maxlength="24" placeholder="Eküri adın">'
-    +'<div class="olErr" id="olErr2"></div>'
-    +'<button onclick="olJoin()">Lige Katıl</button></div>'
-    +'<p style="margin-top:14px"><button class="warn" onclick="olLogout()">Çıkış Yap</button></p>'
+    +(benimKod
+      ?'<div class="olBox" style="margin-top:14px"><h3 style="color:var(--gold)">Oyuncu kodun</h3>'
+        +'<div class="olCode" style="font-size:20px;letter-spacing:2px">'+olKodYaz(benimKod)+'</div>'
+        +'<p style="color:#aab6cc;font-size:11px;margin:6px 0">Hesabın bu cihazda kayıtlı; giriş yapmana gerek yok. Başka bir telefonda ya da tarayıcıda aynı ekürülerle devam etmek için bu kodu sakla.</p>'
+        +'<button class="sec" onclick="olKodKopyala()">Kodu kopyala</button> <button class="sec" onclick="olKodView()">Başka bir kodla gir</button></div>'
+      :'<p style="margin-top:14px"><button class="warn" onclick="olLogout()">Çıkış Yap</button></p>')
     +'<p style="color:#aab6cc;font-size:11px;margin-top:10px">Oyun sürümü: <b>'+SURUM+'</b>. Ligdeki herkes aynı sürümde olmalı; farklıysa sayfayı yenileyin.</p>';
   if(OL_DAVET){ /* davet linkiyle gelindi */
     const kod=OL_DAVET,var_=(mems||[]).find(m=>m.leagues&&m.leagues.code===kod);
@@ -10520,7 +10580,7 @@ async function olLobby(lid){
 /* ============ 🌐 ONLINE LİG — OYUN MOTORU ============ */
 const OL_TJK_BAS=Date.parse("2026-12-24T00:00:00Z");
 const OL_V3_BAS=Date.parse("2026-12-24T00:00:00Z"),OL_V3_EPOCH=Date.parse("2026-12-24T06:00:00Z"); /* 24 Aralık 2026 ve sonrasında kurulan ligler */
-const SURUM="24.12.2026-9"; /* online ligde herkes aynı sürümde olmalı */
+const SURUM="24.12.2026-10"; /* online ligde herkes aynı sürümde olmalı */
 const olSeed=s=>hashStr(OL.lid+"|"+s);
 function olSetOwner(i,name){if(!OL)return;if(OL.ownBak[i]===undefined)OL.ownBak[i]=HORSES[i][5];HORSES[i][5]=name;}
 function olRestoreOwners(){if(!OL)return;Object.keys(OL.ownBak).forEach(i=>{if(HORSES[i])HORSES[i][5]=OL.ownBak[i];});OL.ownBak={};}

@@ -4190,7 +4190,7 @@ function raceCourse(race){
  // [home tangent, top near, top far, bottom far, height near/far, bend widths]
  const profile=[
  [96,87,-5,-5,56,51,30,29],[80,80,-17,-17,65,65,30,29],
- [112,117,-20,-20,44,58,16,27],[90,90,-4,-4,59,59,31,29],
+ [112,117,-20,-20,44,58,23,27],[90,90,-4,-4,59,59,31,29],
  [93,97,-15,-15,59,45,36,22],[103,103,-14,-14,77,77,38,36],
  [74,74,-23,-23,64,64,34,34],[80,80,-23,-23,65,65,34,34],
  [122,122,-22,-22,68,68,34,34],[99,99,-10,-10,74,74,38,38]
@@ -4211,8 +4211,8 @@ function raceCourse(race){
  curve(H+W*k,0,tip,-Y*.22,tip,-Y*.5);
  curve(tip,-Y*.78,U+W*k,-Y,U,-Y);mark();
  if(id===2){
-   curve(104,-47,43,-67,23,-68);
-   curve(10,-68,-11,-61,B,-Z);
+   curve(99,-44,43,-67,23,-68);
+   curve(3,-69,-6,-Z,B,-Z);
  }else curve(U-23,-Y,B+23,-Z,B,-Z);
  mark();
  curve(B-Q*k,-Z,F-Q,-Z*.78,F-Q,-Z*.5);
@@ -4255,18 +4255,40 @@ function raceCourse(race){
    return [x+(spur===back?-dx:dx),z+dz];
  }
  function pos(m,ring=false){
-   const [x,z]=route(m,ring),[a,b]=route(m-2,ring),[d,e]=route(m+2,ring);
+   const [x,z]=route(m,ring),[a,b]=route(m-12,ring),[d,e]=route(m+12,ring);
    const l=Math.hypot(d-a,b-e)||1,c=(d-a)/l,s=(b-e)/l;
    return {x:x*sign,z,c,s,dx:-sign*c,dz:s,nx:sign*s,nz:c};
  }
  return {id,sign,home,entry,back,far,rad,end,start,lap,pos,seg,spur,short,scale};
 }
+// Keep the official race state bounded. Only the broadcast follows the run-out.
+function broadcastX(u,time){
+ if(u.lineAt==null)return u.x;
+ const t=time-u.lineAt;
+ if(t<0)return 1+t*u.lineSpeed/R.race.dist;
+ const rank=u.lineRank, speed=u.lineSpeed;
+ // Converge to a common pace, then gradually collect the horses.
+ const metres=120*(1-Math.exp(-t*.78))+(speed-109.6)*.18*(1-Math.exp(-t/.18))+16*t;
+ return 1+(metres-Math.min(rank,15)*1.65*(1-Math.exp(-t*1.55)))/R.race.dist;
+}
+function broadcastPositions(time){
+ const xs=R.runners.map(u=>broadcastX(u,time));
+ if(R.order.length){
+  let prev=Infinity;
+  for(const u of [...R.order].sort((a,b)=>a.lineRank-b.lineRank)){
+   const i=R.runners.indexOf(u);
+   if(u.lineAt==null||u.lineAt>time)continue;
+   xs[i]=Math.min(prev-Math.min(.003,(time-u.lineAt)*.02)/R.race.dist,xs[i]);prev=xs[i];
+  }
+ }
+ return xs;
+}
 function recordStretch(dt){
  R.trackTime=(R.trackTime||0)+dt;
  if(R.tapeClosed||Math.max(...R.runners.map(u=>u.x))<1-225/R.race.dist)return;
- const xs=R.runners.map(u=>u.x);
+ const xs=broadcastPositions(R.trackTime);
  R.tape.push({xs,t:R.trackTime});
- if(R.order.length)R.tapeClosed=true;
+ if(R.order.length&&R.trackTime-R.order[0].lineAt>.36)R.tapeClosed=true;
 }
 function reviewStretch(){
  const race=R;if(!race||!race.T||!race.finished||race.tape.length<2)return;
@@ -4440,10 +4462,23 @@ function init3D(){
 const T=THREE,$=id=>document.getElementById(id),V=(...a)=>new T.Vector3(...a),pi=Math.PI,{sin,cos}=Math
 let seed=832+R.race.track*997;function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
 const scene=new T.Scene,cam=new T.PerspectiveCamera(37,1,.045,420)
-const cv=$('track3d'),renderer=new T.WebGLRenderer({canvas:cv,antialias:true});
+const cv=$('track3d'),renderer=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 cam.aspect=innerWidth<700?1.58:1.85;
 const width=innerWidth<700?880:Math.min(1760,Math.max(1280,Math.round(innerWidth*devicePixelRatio)));
 renderer.setSize(width,Math.round(width/cam.aspect),false);
+let frames=0,lastFrame=0,frameMean=0,resolution=1;
+function adaptResolution(){
+ const now=performance.now(),interval=now-lastFrame;lastFrame=now;
+ if(R.phase!=='run'||document.hidden||interval>250||interval<5)return;
+ frameMean+=interval;
+ if(++frames<24)return;
+ const avg=frameMean/frames;
+ frames=0;frameMean=0;
+ const next=avg>33?Math.max(.7,resolution-.15):avg<18?Math.min(1,resolution+.15):resolution;
+ if(Math.abs(next-resolution)<.01)return;
+ resolution=next;
+ renderer.setSize(Math.round(width*resolution),Math.round(width*resolution/cam.aspect),false);
+}
 const sand=R.race.srf!=='Çim';
 const put=(p,m,x=0,y=0,z=0)=>{p.add(m);m.position.set(x,y,z);return m},group=(p,...a)=>put(p,new T.Group,...a)
 const mats=new Map,mat=c=>{if(c.isMaterial)return c;if(!mats.has(c))mats.set(c,new T.MeshLambertMaterial({color:c,side:T.DoubleSide}));return mats.get(c)}
@@ -4602,13 +4637,57 @@ skinShade.onBeforeCompile=shader=>{
  vec4 mvPosition=viewMatrix*worldPos;
  gl_Position=projectionMatrix*mvPosition;`);
 };
+// World-space hoof targets in the sagittal plane, measured in local metres.
+// Keep the stifle forward and hock back. The two hind legs land a beat apart.
+function hindSolver(model){
+ const hips=model.getObjectByName('Hips'),rootBone=model.getObjectByName('Root');
+ const sides=['L','R'].map(side=>['Upper','Lower','Cannon','Hoof'].map(n=>model.getObjectByName('Hind_'+n+'_'+side)));
+ const [a,b,c,d]=sides[0],len=v=>Math.hypot(v.position.y,v.position.z);
+ const A=len(b),B=len(c),C=len(d),angle=v=>Math.atan2(v.position.z,-v.position.y);
+ const rest=[angle(b),angle(c),angle(d)],limit=x=>Math.max(-1,Math.min(1,x));
+ // Forward reach, support, propulsion, lift and recovery.
+ const keys=[[.005,.205,53,0],[-.258,.205,43,0],[-.521,.205,32,0],[-.784,.205,21,0],
+ [-1.047,.209,10,2],[-1.26,.248,1,14],[-1.395,.327,-5,29],[-1.415,.411,-6,41],
+ [-1.31,.50,4,51],[-1.14,.568,17,59],[-.95,.60,32,62],[-.74,.615,46,60],
+ [-.52,.595,57,54],[-.314,.548,65,45],[-.13,.484,70,34],[.023,.419,72,23],
+ [.134,.362,71,14],[.204,.308,69,7],[.237,.252,66,2],[.185,.214,61,0]];
+ const rad=Math.PI/180;
+ return function(cycle,blend,bank){
+  if(blend<=0)return;
+  const pitch=hips.rotation.x,cp=Math.cos(pitch),sp=Math.sin(pitch);
+  for(let j=0;j<2;j++){
+   const limb=sides[j],p=limb[0].position;
+   const z=hips.position.z+rootBone.position.z+p.z*cp+p.y*sp;
+   const y=rootBone.position.y+hips.position.y+p.y*cp-p.z*sp;
+   const f=((cycle+j*.102)%1)*keys.length,i=Math.floor(f),t=f-i;
+   function sample(k){
+    const v=keys[i][k],w=keys[(i+1)%20][k],pre=keys[(i+19)%20][k],post=keys[(i+2)%20][k];
+    return v+.5*t*(w-pre+t*(2*pre-5*v+4*w-post+t*(3*(v-w)+post-pre)));
+   }
+   const forward=sample(0)-z,down=y-sample(1)-.005+p.x*Math.tan(bank);
+   const dist=Math.hypot(forward,down),axis=Math.atan2(forward,down);
+   const reach=Math.acos(limit((A*A+dist*dist-(B+C-.012)**2)/(2*A*dist)));
+   const thigh=Math.min(sample(2)*rad,axis+reach);
+   const dz=forward-A*Math.sin(thigh),dy=down-A*Math.cos(thigh);
+   const r=Math.hypot(dz,dy),dir=Math.atan2(dz,dy);
+   const shin=dir-Math.acos(limit((B*B+r*r-C*C)/(2*B*r)));
+   const cannon=dir+Math.acos(limit((C*C+r*r-B*B)/(2*C*r)));
+   const absolute=[rest[0]-thigh,rest[1]-shin,rest[2]-cannon,sample(3)*rad];
+   for(let k=0;k<4;k++){
+    const v=absolute[k]-(k?absolute[k-1]:pitch);
+    limb[k].rotation.set(v*blend,0,0);
+   }
+  }
+ };
+}
+
 function saddled(id,z,coat,silk,accent,clothColors,personal){
  const rig=group(scene),model=stock.spawn();model.rotation.y=pi/2;rig.add(model);
  const root=group(models,0,0,z),body=group(root),rider=group(body,-.18,1.77,0);
- const spine=model.getObjectByName('Spine');
+ const spine=model.getObjectByName('Spine'),solveHind=hindSolver(model);
  const darks=[0xffffff,0x996e60,0xffbe89,0x615e61,0xffffff,0xef9772,0xb28d88,0xffcf99];
  const tint=personal?0xffb37c:darks[Math.max(0,coats.indexOf(coat))];
- const meshes=[];model.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o)});
+ const shadows=[],meshes=[];model.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o)});
  for(const o of meshes){
    const m=o.material;
    if(m.name==='Number'){o.visible=false;continue}
@@ -4624,7 +4703,7 @@ function saddled(id,z,coat,silk,accent,clothColors,personal){
    if(['Coat','Hair','Hoof'].includes(m.name)){
      const shade=new T.SkinnedMesh(o.geometry,skinShade);
      shade.bind(o.skeleton,o.bindMatrix);shade.frustumCulled=false;
-     o.parent.add(shade);
+     o.parent.add(shade);shadows.push(shade);
    }
  }
  const mixer=new T.AnimationMixer(model);
@@ -4647,21 +4726,26 @@ rod(rider,silk,[.17,.035,.24*s],[.51,.055,.198*s],.055,.041);ball(rider,boot,.51
 ball(rider,0xb97049,.509,.329,0,.12,.137,.122,-.45);ball(rider,black,.558,.342,0,.106,.055,.138,-.33);ball(rider,silk,.489,.403,0,.152,.119,.15,-.28);ball(rider,accent,.6,.399,0,.127,.019,.131,-.31)
  const saddle=new T.Matrix4().makeTranslation(.13464,-1.40109,0);
  body.matrixAutoUpdate=false;
- function animate(t,drive,bank,active){
+ function animate(t,drive,bank,active,distance){
    rig.position.copy(root.position);rig.rotation.copy(root.rotation);
    model.rotation.order='XYZ';model.rotation.x=bank;
    const blend=active||t>0?Math.min(1,t*9):0;
-   const cycle=t*(2.24+.075*phase)+phase;
+   const cycle=distance/(6.38+phase*.27)+phase;
    idle.time=(phase*2+t)%idle.getClip().duration;
    run.time=(cycle%1)*run.getClip().duration;
    idle.setEffectiveWeight(1-blend);run.setEffectiveWeight(blend);mixer.update(0);
+   // Absorb the two short forefoot landings with the shoulders.
+   const f=cycle%1;
+   const bump=(x,w)=>Math.abs(f-x)<w?.5+.5*cos(pi*(f-x)/w):0;
+   model.position.y=blend*(.043*bump(.602,.072)+.033*bump(.706,.069));
+   solveHind(cycle,blend,bank);
    rig.updateMatrixWorld(true);
    body.matrix.copy(rig.matrixWorld).invert().multiply(spine.matrixWorld).multiply(unturn).multiply(saddle);
    body.matrixWorldNeedsUpdate=true;
    rider.rotation.z=-.09-.1*drive-.075*blend*sin(cycle*2*pi);
    rider.position.y=1.79-.035*blend*cos(cycle*2*pi);
  }
- runners.push({root,body,rider,phase,animate,rig,mixer});
+ runners.push({root,body,rider,phase,animate,rig,mixer,shadows});
 }
 const unturn=new T.Matrix4().makeRotationY(-pi/2);
 function horse(id,z,coat,silk,accent,offset,end){
@@ -4816,24 +4900,42 @@ function hoof(t,pr){
  }
  }catch{}
 }
+// Integrate the length of each lane once so the stride follows the path,
+ // including drops in speed, slow motion and deterministic rewinds.
+ const strideTables=runners.map((h,i)=>{
+  const a=new Float32Array(Math.ceil((D+650)/4)+2);
+  let last;
+  const lateral=(R.runners[i].lane-(runners.length-1)/2)*spacing*.86-1;
+  for(let k=0;k<a.length;k++){
+    const p=pos(D-k*4),x=p.x+lateral*p.nx,z=p.z+lateral*p.nz;
+    if(k)a[k]=a[k-1]+Math.hypot(x-last.x,z-last.z);
+    last={x,z};
+  }
+  return a;
+ });
+ function stridePath(i,left){
+  const a=strideTables[i],x=Math.max(0,(D-left)/4),k=Math.min(a.length-2,Math.floor(x));
+  return a[k]+(a[k+1]-a[k])*(x-k);
+ }
 let followIndex=-1,pan=0,shot=-1,side=0,lift=0;
+const viewVolume=new T.Frustum(),clipMatrix=new T.Matrix4(),bounds=new T.Sphere(V(0,0,0),3.3);
 function render(dt){
  if(renderer.getContext().isContextLost())throw Error('WebGL unavailable');
- const replay=R.review, xs=replay?replay.xs:R.runners.map(u=>u.x);
+ const replay=R.review, xs=replay?replay.xs:broadcastPositions(R.trackTime||0);
  const ids=[...xs.keys()].sort((a,b)=>xs[b]-xs[a]||R.order.indexOf(R.runners[a])-R.order.indexOf(R.runners[b]));
- const lead=ids[0],pr=xs[lead],rem=(1-pr)*D,section=C.seg(rem);
+ const lead=ids[0],pr=Math.min(1,xs[lead]),rem=(1-pr)*D,section=C.seg(rem),past=(xs[lead]-1)*D;
  const mode=+$('raceCam').value,pick=+$('chooseHorse').value;
  const mine=ids.find(i=>R.runners[i].mine);
  const which=pick>=0?pick:(mine!==undefined&&!R.runners[mine].hurt&&(mode||(!replay&&rem>65))?mine:lead);
- const target=R.runners[which],near=rem<C.home,step=R.phase==='run'?dt*R.slow:0;
+ const target=R.runners[which],near=rem<C.home;
  elapsed=replay?replay.t:(R.trackTime||0);
- const active=R.phase==='run'||!!replay;
+ const active=R.phase==='run'||!!replay||R.phase==='done'&&R.runout<3.5;
  gate.visible=pr<.06;
  for(const [part,side] of doors)part.rotation.y=-side*sign*Math.min(1,elapsed*12)*1.52;
  for(let i=0;i<runners.length;i++){
   const h=runners[i],u=R.runners[i];
   const left=(1-xs[i])*D;
-  const p=pos(left),bend=(C.seg(left)%2===1),width=(u.lane-(runners.length-1)/2)*spacing;
+  const p=pos(left),width=(u.lane-(runners.length-1)/2)*spacing;
   const gather=Math.min(1,Math.max(0,pr*6)),pack=gather*gather*(3-2*gather);
   const cutIn=pack*(1-Math.max(0,(pr-.7)/.3)*.5);
   const lateral=width*(1-.14*pack)-1.05*cutIn+.09*pack*sin(left*.021+i*1.9);
@@ -4842,7 +4944,11 @@ function render(dt){
   const before=pos(left+22),after=pos(left-22);
   const bank=Math.max(-.145,Math.min(.145,(before.dx*after.dz-before.dz*after.dx)*.43));
   h.ao.position.set(loc[0],.026,loc[2]);h.ao.rotation.y=h.root.rotation.y;
-  if(h.animate){h.animate(elapsed*(u.hurt?.27:1),Math.max(0,1-rem/C.home),bank,active);continue}
+  if(h.animate){
+    const drive=Math.max(0,1-rem/C.home)*Math.exp(-Math.max(0,-left)/55);
+    h.animate(elapsed*(u.hurt?.27:1),drive,bank,active,stridePath(i,left));
+    continue
+  }
   h.body.rotation.x=bank;
   h.root.position.y=.018*Math.abs(bank)/.145;
   gallop(h,elapsed*(u.hurt?.27:1),Math.min(1,elapsed*11),near?1-rem/C.home:0);
@@ -4854,8 +4960,9 @@ function render(dt){
  const h=runners[which],fp=h.root.position;
  const p=pos((1-xs[which])*D);
  // Frame the tracked horse in track-local coordinates, including on bends.
- let m=mode||(rem<34?5:near?1:pr<.095?4:pr<.27?1:section===1&&rem>C.home+90?3:pr<.51?2:1);
+ let m=mode||(rem<34?5:near?1:pr<.095?4:pr<.27?1:section%2&&rem>C.home+90?3:pr<.51?2:1);
  if(replay&&!mode)m=rem<32?5:1;
+ if(!mode&&past>19)m=7;
  const zoom=Math.max(1,1.54/cam.aspect),sprint=Math.max(0,1-rem/C.home);
  const aim=(a,y,v)=>V(fp.x+p.dx*a+p.nx*v,y,fp.z+p.dz*a+p.nz*v);
  const cut=shot!==m||!dt||replay||followIndex<0;
@@ -4867,7 +4974,8 @@ function render(dt){
      let r=other.root.position.clone().sub(fp),a=r.x*p.dx+r.z*p.dz,v=r.x*p.nx+r.z*p.nz;
      if(Math.abs(a)<2.3&&Math.abs(v)<8)block[v>0?1:0]+=1/(.5+Math.abs(v));
    }
-   side=Math.abs(block[1]-block[0])<.1?-sign:block[1]>block[0]?-1:1;
+   // Keep the television cameras on the grandstand side of the racing line.
+   side=mode===1&&block[1]>block[0]+.1?-1:1;
  }
  let eye,look;
  cam.fov=36;
@@ -4879,8 +4987,8 @@ function render(dt){
      if(v>.3&&v<7.2)pressure=Math.max(pressure,Math.max(0,1-Math.abs(a)/2.7));
    }
    lift+=(pressure-lift)*(cut?1:1-Math.exp(-dt*9));
-   const d=(mode?6.3:near?7.15-2.18*sprint:6.65)*zoom+lift*1.9;
-   const a=mode?1.8:near?1.15-2.45*sprint:3.8-10*pr;
+   const d=(mode?6.3:near?7.55-2.15*sprint:7.35)*zoom+lift*2.15;
+   const a=mode?1.8:near?1.15-2.45*sprint:3.1-5*pr;
    eye=aim(a,1.45+d*.15+lift*3.35,side*d);
    look=aim(.34,1.26,0);
  }else if(m===2){
@@ -4891,18 +4999,28 @@ function render(dt){
   }else if(m===6){
    const post=pos((1-xs[which])*D-70);
    eye=V(...local(post,0,8.5,18));look=aim(.4,1.1,0);cam.fov=22;
+ }else if(m===7){
+   eye=aim(-7*zoom,4.6,9*zoom);look=aim(.25,1.1,0);cam.fov=40;
  }else if(m===5){
-   eye=V(0,3.55,-sign*18);look=V(sign*1.3,1.14,0);cam.fov=32;
+   eye=V(0,3.55,18);look=V(sign*1.3,1.14,0);cam.fov=32;
  }else{
-   eye=aim(12*zoom,1.65+zoom,side*2.2);look=aim(-.4,1.22,-side*1.1);cam.fov=35
+   eye=aim(14*zoom,2.3+zoom,side*3.3);look=V(p.x-p.dx,1.15,p.z-p.dz);cam.fov=37
  }
- if(cut||m===5||m===1&&followIndex===which||m===6){cam.position.copy(eye);pan=look.clone()}
+ if(cut||m===5||followIndex===which||m===6){cam.position.copy(eye);pan=look.clone()}
  else{
    const k=1-Math.exp(-Math.max(.01,dt)*(followIndex===which?42:17));
    cam.position.lerp(eye,k);pan.lerp(look,k);
  }
  shot=m;followIndex=which;cam.lookAt(pan);
- drizzle(fp.x,fp.z);cam.updateProjectionMatrix();sky.position.copy(cam.position);renderer.render(scene,cam);
+ drizzle(fp.x,fp.z);cam.updateProjectionMatrix();sky.position.copy(cam.position);
+ cam.updateMatrixWorld();viewVolume.setFromProjectionMatrix(clipMatrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+ for(const horse of runners)if(horse.rig){
+  bounds.center.copy(horse.root.position);bounds.center.y=1.2;
+  horse.rig.visible=viewVolume.intersectsSphere(bounds);
+  const close=cam.position.distanceToSquared(bounds.center)<42*42;
+  for(const shade of horse.shadows)shade.visible=close;
+ }
+ adaptResolution();renderer.render(scene,cam);
  const pt=fp.clone().add(V(0,2.53,0)).project(cam);
  badge.style.display=active&&(m===3||m===4)&&Math.abs(pt.x)<.9&&pt.y<.86?'block':'none';
  badge.style.left=Math.min(83,Math.max(17,50+pt.x*49))+'%';badge.style.top=Math.min(81,Math.max(13,50-pt.y*48))+'%';
@@ -4913,7 +5031,7 @@ function render(dt){
  focusCard.textContent=(replay?'↺  ':info.mine?'★  ':'')+(info.lane+1)+'   '+HORSES[info.h][0]+'   •   '+(ids.indexOf(tracked)+1)+'. / '+ids.length;
  hud.textContent=rem<=0?'FİNİŞ':'Son '+Math.ceil(rem)+' m';
  $('hudBar').style.width=pr*100+'%';
- $('raceStage').textContent=replay?'AĞIR ÇEKİM':!active?(R.finished?'SONUÇ':'START'):rem<200?'SON 200':near?'SON DÜZLÜK':section===1&&rem<lap?'SON VİRAJ':section%2?'VİRAJ':section===2?'KARŞI DÜZLÜK':'TRİBÜN ÖNÜ';
+ $('raceStage').textContent=replay?'AĞIR ÇEKİM':!active?(R.finished?'SONUÇ':'START'):past>0?'KOŞU TAMAMLANDI':rem<200?'SON 200':near?'SON DÜZLÜK':section===1&&rem<lap?'SON VİRAJ':section%2?'VİRAJ':section===2?'KARŞI DÜZLÜK':'TRİBÜN ÖNÜ';
  raceMap(xs,which);if(!replay)hoof(elapsed,pr);
  if(R.phase==='done'&&(R.confT<2.5||replay))$('banner3d').style.display='none';
 }
@@ -5573,6 +5691,10 @@ function raceFrame(now,owner=R){
       }
       u.x+=base*phase*(0.95+Math.random()*0.10)*dt*0.88*boost*surge*fatMult*(u.tSpd||1)*easeUp*rig;
       if(u.x>=1){
+        u.lineRank=R.order.length;
+        u.lineSpeed=Math.max(54,Math.min(160,(u.x-prog)*R.race.dist/Math.max(.00001,dt)));
+        u.lineAt=R.trackTime+dt*Math.max(0,(1-prog)/Math.max(1e-9,u.x-prog));
+        if(u.lineRank)u.lineAt=Math.max(u.lineAt,R.order[u.lineRank-1].lineAt+.001);
         u.done=true;u.x=1;R.order.push(u);
         if(R.order.length===1){
           R.flash=0.8;R.firstT=now;
@@ -5606,10 +5728,14 @@ function raceFrame(now,owner=R){
     recordStretch(dt);
     /* canlı sıralama: TV yayın barı (numaralı eyer örtüleriyle) */
     const sorted=[...R.order,...R.runners.filter(u=>!R.order.includes(u)).sort((a,b)=>b.x-a.x)];
+    const orderKey=sorted.map(u=>u.lane).join('/');
+    if(orderKey!==R.lastPaintedOrder){
+    R.lastPaintedOrder=orderKey;
     document.getElementById("liveOrder").innerHTML=sorted.map((u,i)=>{
       const c=CLOTH[u.lane%CLOTH.length];
       return "<span class='pb"+(u.mine?" mine":"")+"'><small>"+(u.mine?"★":"")+HORSES[u.h][0]+"</small><span class='no' style='background:"+c[0]+";color:"+c[1]+"'>"+(u.lane+1)+"</span><span class='pos'>"+(i+1)+".</span></span>";
     }).join("");
+    }
     /* anlık anons */
     const lead=sorted[0],pr=lead.x;
     const myBest=sorted.findIndex(u=>u.mine);
@@ -5656,8 +5782,27 @@ function raceFrame(now,owner=R){
         allDone=true;
       }
     }
-    if(allDone){R.slow=1;finishRace();break;}
+    if(allDone){
+      R.slow=1;
+      let last=0;
+      R.order.forEach((u,k)=>{
+        if(u.lineAt==null&&!u.hurt){
+          u.lineRank=k;u.lineSpeed=103;
+          u.lineAt=Math.max(last+.012,R.trackTime+(1-u.x)*R.race.dist/u.lineSpeed);
+          u.lineSpeed=(1-u.x)*R.race.dist/(u.lineAt-R.trackTime);
+        }
+        if(u.lineAt!=null)last=u.lineAt;
+      });
+      R.runout=0;finishRace();break;
+    }
   }else if(R.phase==="done"){
+    if(R.mode==='3d'){
+      R.runout+=dtRaw;
+      recordStretch(dtRaw);
+    }
+    if(R.showBoard&&(R.mode!=='3d'||R.runout>=3.5)){
+      const show=R.showBoard;R.showBoard=null;show();
+    }
     /* konfeti fiziği */
     R.conf.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.06;p.rot+=p.vr;});
     R.confT-=dtRaw;
@@ -5675,6 +5820,11 @@ function raceFrame(now,owner=R){
     }else drawRace();
   }
 }
+function scheduleRaceBoard(show,delay){
+ const owner=R;
+ if(owner.mode==='3d')owner.showBoard=show;
+ else window._resT=setTimeout(()=>{if(R===owner)show()},delay);
+}
 function finishRace(){
   if(R.finished)return;R.finished=true;
   if(R.mode!=='sim'){raceUI('btnView').disabled=true;raceUI('raceSpeed').disabled=true;}
@@ -5688,7 +5838,7 @@ function finishRace(){
     if(R.demo)R.pano='<h3 style="color:#ebcb74">Deneme koşusu • Finiş</h3>'+R.order.map((u,i)=>'<p style="padding:6px">'+(i+1)+'. '+(u.mine?'★ ':'')+HORSES[u.h][0]+'</p>').join('');
     setComment("🏆 Kazanan: <b>"+HORSES[win.h][0]+"</b> — "+JOCKEYS[win.j][0]+" ile!"+(win.mine?" <b>SENİN ATIN!</b> 🎉":"")+" <span class='muted'>(tekrar)</span>");
     clearTimeout(window._resT);
-    window._resT=setTimeout(()=>{
+    scheduleRaceBoard(()=>{
       if(!R||!R.finished)return;
       if(R.mode==='3d'&&R.tape.length>1)raceUI('reviewRace').hidden=false;
       const po=document.getElementById("preOdds");
@@ -5895,7 +6045,7 @@ function finishRace(){
   document.getElementById("raceResult").innerHTML="";
   if(!quiet){
     clearTimeout(window._resT);
-    window._resT=setTimeout(()=>{
+    scheduleRaceBoard(()=>{
       if(!R||!R.finished)return;
       if(R.mode==='3d'&&R.tape.length>1)raceUI('reviewRace').hidden=false;
       const po=document.getElementById("preOdds");

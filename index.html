@@ -600,7 +600,7 @@ body.ikiDugme #btnBack{right:calc(50% + 5px)}
       <button class="sec" id="btnView" onclick="toggleView()">3D’ye geç</button>
       <select id="raceCam" aria-label="Kamera" onchange="if(R&&R.mode==='3d')update3D(0)"><option value="6" selected>Tribün</option><option value="8">TV Yönetmeni</option><option value="38">Yayın aracı</option><option value="39">Pist seviyesi</option><option value="0">TV yayını</option><option value="1">Yan takip</option><option value="2">Jokey arkası</option><option value="3">Drone</option><option value="4">Ön takip</option></select>
       <select id="chooseHorse" aria-label="Takip edilecek at" onchange="if(R&&R.mode==='3d')update3D(0)"></select>
-      <select id="raceSpeed"  aria-label="Koşu hızı"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      <select id="raceSpeed"  aria-label="Koşu hızı" onchange="try{localStorage.setItem('atmKosuHiz',this.value)}catch(e){}"><option value="1" selected>1× gerçek</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
       <button class="sec" id="booth" onclick="broadcast.toggle()">Spiker · TR</button>
       <button class="sec" id="btnMute" onclick="toggleMute()" style="padding:3px 10px" aria-label="Sesi kapat"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
     </span>
@@ -8193,6 +8193,20 @@ const SILKS=["#e74c3c","#3498db","#f1c40f","#9b59b6","#1abc9c","#e67e22","#ecf0f
 /* start numarasına göre eyer örtüsü renkleri (uluslararası standart): [zemin, yazı] */
 const CLOTH=[["#d21f26","#ffffff"],["#f5f5f5","#111111"],["#1553a4","#ffffff"],["#ffd400","#111111"],["#0a7a33","#ffffff"],["#111111","#ffd400"],["#f26f21","#111111"],["#f5a9c4","#111111"],["#40bfbf","#111111"],["#7b3fa0","#ffffff"]];
 let R=null; /* aktif koşu */
+/* GERÇEKÇİ DERECE: oyun saniyesini gerçek saniyeye çeviren katsayı koşuya göre seçilir.
+   Eskiden sabit 8,1 idi ve dereceler 39–51 km/s çıkıyordu. Hedef hız: İngiliz atı çimde 1200 m ~1.11, 2400 m ~2.31;
+   kum %3 ağır, Arap atı %11,5 ağır, güçlü alan biraz hızlı, yağmurda biraz ağır.
+   Sim hızı kestirimi 132 koşuluk ölçümden: m/oyun sn = .913*enGüçlü + 12.68*km - 5.21*km² + 40.4 (sapma %3). */
+function paceSeconds(r){
+  const race=r.race||{},km=(race.dist||1600)/1000,pf=(r.runners||[]).map(u=>u.perf||0).sort((a,b)=>b-a),p1=pf[0]||60;
+  const sim=Math.max(70,.913*p1+12.682*km-5.21*km*km+40.36);
+  let v=16.85-.8*(km-1.2);
+  if(race.srf&&race.srf!=='Çim')v*=.972;
+  if(race.breed==='A')v*=.885;
+  v*=1+Math.max(-.02,Math.min(.035,.0018*(p1-60)));
+  try{if(G&&weatherOf(G.day)===2)v*=.98}catch(e){}
+  return Math.max(4.5,Math.min(9.5,sim/v));
+}
 function runRace(rid){
   const r=G.program.races.find(x=>x.id===rid);
   if(r.done)return;
@@ -8313,7 +8327,8 @@ function playShow(){
  const a=r.tv,win=r.order[0],horse=HORSES[win.h],j=JOCKEYS[win.j]?.[0]||'',stable=win.stable||(win.mine&&!r.demo?G?.stable:horse[5]),last=win.lineAt;
  const claim=++r.reviewToken;
  const footage=a.film,center=Math.max(0,Math.min(last-1.1,a.pass||last*.54));
- const list=[[0,1.55,32,'START'],[Math.max(0,center-1.05),2.1,38,a.pass?'LİDER DEĞİŞİMİ':'KARŞI DÜZLÜK'],[Math.max(0,last-1.25),3.2,39,'PİST KAMERASI'],[Math.max(0,last-.47),1.85,5,'FİNİŞ']];
+ const real=(r.dil||1)>1?1/r.dil:0;
+ const list=real?[[0,1.55,32,'START'],[Math.max(0,center-.13),2.1,38,a.pass?'LİDER DEĞİŞİMİ':'KARŞI DÜZLÜK'],[Math.max(0,last-.215),3.2,39,'PİST KAMERASI'],[Math.max(0,last-.13),1.85,5,'FİNİŞ']]:[[0,1.55,32,'START'],[Math.max(0,center-1.05),2.1,38,a.pass?'LİDER DEĞİŞİMİ':'KARŞI DÜZLÜK'],[Math.max(0,last-1.25),3.2,39,'PİST KAMERASI'],[Math.max(0,last-.47),1.85,5,'FİNİŞ']];
  const len=list.reduce((n,q)=>n+q[1],0);
  const begin=performance.now();
  for(const id of ['preOdds','banner3d','liveOrder'])raceUI(id).style.display='none';
@@ -8337,7 +8352,7 @@ function playShow(){
    }
    for(const [start,dur,mode,label] of list){
     if(t>=dur){t-=dur;continue}
-    const at=Math.min(last,start+t*(mode===39?.35:mode===5?.26:1));
+    const at=Math.min(last,start+t*(real?(mode===39?.5:mode===5?.6:1)*real:(mode===39?.35:mode===5?.26:1)));
     r.recap=mode;r.review=tapeFrame({tape:footage},at);
     update3D(.016);
     cutCard('ÖZET   /   '+label,mode===39?'Ağır çekim':tvClock(at*a.seconds),r.race.name);
@@ -8354,7 +8369,7 @@ function tvState(r){
  const prime=!!(feature||r.race.named);
  const t=r.race.dist;
  // Broadcast seconds are derived from the accelerated race clock, never wall time.
- r.tv={feature,prime,film:[],grade:getGrade(),seconds:r.demo?7.3:8.1,clock:0,samples:r.runners.map(()=>[0,0]),prev:0,prevTime:0,speed:0,finish:0,walk:prime?10.5:8.6};
+ r.tv={feature,prime,film:[],grade:getGrade(),seconds:r.demo?7.3:('pano' in r)?8.1:(r.sec||(r.sec=paceSeconds(r))),clock:0,samples:r.runners.map(()=>[0,0]),prev:0,prevTime:0,speed:0,finish:0,walk:prime?10.5:8.6};
  r.tv.fav=r.demo?r.runners.find(u=>u.mine)?.h:r.favourite;
  const fav=r.runners.findIndex(u=>u.h===r.tv.fav);
  r.tv.parade=feature?r.runners.map((_,i)=>i):[Math.max(0,fav)];
@@ -8653,7 +8668,7 @@ function tapeFrame(r,t){
 }
 function lensFrame(r,seconds){
  const first=r.runners.find(h=>h.lineRank===0),end=first.lineAt;
- const t=end-Math.max(0,1-seconds/1.65)*.225;
+ const t=end-Math.max(0,1-seconds/1.65)*((r.dil||1)>1?.1:.225);
  const f=tapeFrame(r,t);
  r.runners.forEach((h,i)=>{
   if(h.lineAt!=null&&Math.abs(t-h.lineAt)<.12){
@@ -8714,7 +8729,7 @@ function reviewStretch(){
  const start=performance.now();let i=1;
  function tick(now){
   if(race!==R||token!==race.reviewToken||!race.T)return;
-  const t=Math.min(last,first+(now-start)/3000);
+  const real=(race.dil||1)>1,from=real?Math.max(first,last-1):first,t=Math.min(last,from+(now-start)/(real?12460:3000));
   race.review=tapeFrame(race,t);
   update3D(0);
   if(t<last)requestAnimationFrame(tick);
@@ -8980,7 +8995,7 @@ const broadcast=(()=>{
  function tick(r,sorted,now){
   if(r.mode!=='3d'||r.review)return;
   const a=sfx.ctx,lead=sorted[0],second=sorted[1],dist=r.race.dist;
-  const left=(1-lead.x)*dist,gap=second?(lead.x-second.x)*dist:100,fast=+raceUI('raceSpeed').value;
+  const left=(1-lead.x)*dist,gap=second?(lead.x-second.x)*dist:100,dil=r.dil||1,rate=+raceUI('raceSpeed').value||1,fast=rate/dil,slowK=Math.max(1,dil/rate);
   if(!MUTE&&buffer&&a){
    if(!loop.some(o=>o.kind==='crowd')){
     const turf=r.race.srf==='Çim';
@@ -9002,7 +9017,7 @@ const broadcast=(()=>{
   }
   if(r.order.length||!second||!enabled||document.hidden)return;
   if(lead.h!==r.candidate){r.candidate=lead.h;r.since=now}
-  if(now-r.rankStamp>=830){
+  if(now-r.rankStamp>=830*Math.min(slowK,5)){
     const old=r.voiceRanks;
     r.mover=sorted.slice(1,4).find((u,i)=>old.indexOf(u.h)-(i+1)>=3);
     r.rankStamp=now;r.voiceRanks=sorted.map(u=>u.h);
@@ -9011,6 +9026,7 @@ const broadcast=(()=>{
   }
   if(busy()||now-r.callAt<1450)return;
   const used=r.voiceUsed,home=r.course.home, l=name(lead),s=name(second);
+  if(slowK>2&&now-r.callAt>9000&&left>650)for(const k of ['gap','pair','second','leader'])used.delete(k); /* gerçek sürede koşu uzun: sıralama anonsları aralıklarla yinelenir */
   const stable=now-r.since>260,change=lead.h!==r.called&&stable;
   const duo=(l==='Giz'&&s==='Aladağlar')||(l==='Aladağlar'&&s==='Giz');
   const trio=sorted.length>2&&(lead.x-sorted[2].x)*dist<4;
@@ -10028,7 +10044,7 @@ let u=(t*2.4+h.phase+i*.079)%1, a=h.root.position
 let offset=sin(i*3.62)*(.16+u*.45),back=.38+u*(2+.21*i),yaw=h.root.rotation.y;
 bladePos[n++]=a.x-back*cos(yaw)+offset*sin(yaw);bladePos[n++]=.025+u*(1-u)*(.42+.11*i);bladePos[n++]=a.z+back*sin(yaw)+offset*cos(yaw)}
 grassBits.attributes.position.needsUpdate=true}
-let elapsed=0;
+let elapsed=0,vt=0;
 // Soft contact darkening under each runner, following the surface.
 const aoTex=tex(128,64,(ctx,w,h)=>{
  ctx.scale(w,h);const shade=ctx.createRadialGradient(.5,.5,0,.5,.5,.5);
@@ -10102,8 +10118,8 @@ function drizzle(x,z){
   if(!rainy)return;
   for(let i=0;i<600;i++){
     let k=i*6;
-    water[k]=x+((i*13.147+elapsed*2)%30)-15;
-    water[k+1]=18-((i*8.743+elapsed*15)%18);
+    water[k]=x+((i*13.147+vt*2)%30)-15;
+    water[k+1]=18-((i*8.743+vt*15)%18);
     water[k+2]=z+(i*7.129%23)-9;
     water[k+3]=water[k]-.032;water[k+4]=water[k+1]+.17;water[k+5]=water[k+2];
   }
@@ -10178,12 +10194,12 @@ function render(dt){
  const featured=contender(R);
  const which=featured>=0?featured:R.recap?lead:R.lens?lead:pick>=0?pick:R.finished&&!replay&&R.order[0]?R.runners.indexOf(R.order[0]):mode===8?lead:(mine!==undefined&&!R.runners[mine].hurt&&((mode&&mode!==6)||(!replay&&rem>65))?mine:lead);
  R.tv.focus=which;const target=R.runners[which],near=rem<C.home;
- elapsed=replay?replay.t:(R.trackTime||0);
+ elapsed=replay?replay.t:(R.trackTime||0);vt=elapsed*(R.dil||1);
  const active=R.phase==='run'||!!replay||R.phase==='done'&&R.runout<(R.tv?.walk||3.5);
  const roar=Math.min(1,Math.max(0,1-rem/480));
- crowdRows.forEach((row,i)=>{const lift=roar*(feast?1.1:.52);row.position.y=lift*(.38+.15*sin(elapsed*8+i*1.7))+.028*sin(elapsed*2+i);row.scale.y=1+lift*.031;row.position.x=.042*sin(elapsed*4+i)});
+ crowdRows.forEach((row,i)=>{const lift=roar*(feast?1.1:.52);row.position.y=lift*(.38+.15*sin(vt*8+i*1.7))+.028*sin(vt*2+i);row.scale.y=1+lift*.031;row.position.x=.042*sin(vt*4+i)});
  gate.visible=pr<.06;
- for(const [part,side] of doors)part.rotation.y=-side*sign*Math.min(1,elapsed*12)*1.52;
+ for(const [part,side] of doors)part.rotation.y=-side*sign*Math.min(1,vt*12)*1.52;
  for(let i=0;i<runners.length;i++){
   const h=runners[i],u=R.runners[i];
   const left=(1-xs[i])*D;
@@ -10197,17 +10213,17 @@ function render(dt){
   h.ao.position.set(loc[0],.026,loc[2]);h.ao.rotation.y=h.root.rotation.y;
   if(h.animate){
     const drive=Math.max(0,1-rem/C.home)*Math.exp(-Math.max(0,-left)/55);
-    h.animate(elapsed*(u.hurt?.27:1),drive,bank,active,stridePath(i,left),left,u);
+    h.animate(vt*(u.hurt?.27:1),drive,bank,active,stridePath(i,left),left,u);
     continue
   }
   h.body.rotation.x=bank;
   h.root.position.y=.018*Math.abs(bank)/.145;
-  gallop(h,elapsed*(u.hurt?.27:1),Math.min(1,elapsed*11),near?1-rem/C.home:0);
-  h.tail.rotation.y=.145*sin(elapsed*10+h.phase);
-  h.mane.forEach((tuft,k)=>{tuft.rotation.y=(k<12?.13:.35)*sin(elapsed*13-k*.58+h.phase);tuft.position.z=.014*cos(elapsed*14-k*.53)});
+  gallop(h,vt*(u.hurt?.27:1),Math.min(1,vt*11),near?1-rem/C.home:0);
+  h.tail.rotation.y=.145*sin(vt*10+h.phase);
+  h.mane.forEach((tuft,k)=>{tuft.rotation.y=(k<12?.13:.35)*sin(vt*13-k*.58+h.phase);tuft.position.z=.014*cos(vt*14-k*.53)});
   h.rider.rotation.z-=.14*Math.max(0,1-rem/C.home);
  }
- update();blades.visible=active&&!R.lens&&(!stock||!grade);if(blades.visible)spray(elapsed);effects(elapsed||R.intro*5||0,active);
+ update();blades.visible=active&&!R.lens&&(!stock||!grade);if(blades.visible)spray(vt);effects(vt||R.intro*5||0,active);
  const h=runners[which],fp=h.root.position;
  const p=pos((1-xs[which])*D);
  // Frame the tracked horse in track-local coordinates, including on bends.
@@ -10246,7 +10262,7 @@ function render(dt){
  if(m===40){
    eye=aim(2.85-1.9*intro,2.31,10.55);look=aim(.18,1.27,0);cam.fov=17.9;
  }else if(m===38){
-   eye=aim(-2.35+sin(elapsed*.56)*2,2.04,11.7);look=aim(.33,1.27,0);cam.fov=19.8
+   eye=aim(-2.35+sin(vt*.56)*2,2.04,11.7);look=aim(.33,1.27,0);cam.fov=19.8
  }else if(m===39){
    eye=aim(2.3,.54,6.4);look=aim(.12,1.21,0);cam.fov=33
  }else if(m===30){
@@ -10376,7 +10392,7 @@ function render(dt){
  hud.textContent=rem<=0?'FİNİŞ':'Son '+Math.ceil(rem)+' m';
  $('hudBar').style.width=pr*100+'%';
  $('raceStage').textContent=replay?'AĞIR ÇEKİM':!active?(R.finished?'SONUÇ':'START'):past>0?'KOŞU TAMAMLANDI':rem<200?'SON 200':near?'SON DÜZLÜK':section===1&&rem<lap?'SON VİRAJ':section%2?'VİRAJ':section===2?'KARŞI DÜZLÜK':'TRİBÜN ÖNÜ';
- raceMap(xs,which);if(!replay)hoof(elapsed,pr);
+ raceMap(xs,which);if(!replay)hoof(vt,pr);
  if(R.phase==='done'&&(R.confT<2.5||replay))$('banner3d').style.display='none';
 }
 $('tvMark').innerHTML=stock?'VELİEFENDİ <b>3D PRO</b>':'VELİEFENDİ <b>3D</b>';
@@ -11024,9 +11040,12 @@ function raceFrame(now,owner=R){
   if(!R||owner!==R||R.review)return;
   const dtRaw=Math.min(0.05,(now-(R.last||now))/1000);R.last=now;
   const rate=Number(raceUI('raceSpeed').value)||1;
+  /* GERÇEK ZAMAN: eskiden koşu 8,1 kat sıkıştırılmış akıyordu (2100 m ~16 sn). Artık 1× = gerçek süre;
+     tanıtım koşuları ve arşiv tekrarları eski hızında kalır. */
+  const dil=R.dil||(R.dil=(R.demo||('pano' in R))?1:(R.sec||(R.sec=paceSeconds(R)))),nz=.10*Math.sqrt(dil);
   const steps=Math.max(1,Math.ceil(rate));
   for(let sub=0;sub<steps;sub++){
-  const dt=dtRaw*R.slow*rate/steps;
+  const dt=dtRaw*R.slow*rate/steps/dil;
   R.bob+=dtRaw/steps*(R.phase==="run"?1:0.4);
   if(R.flash>0)R.flash=Math.max(0,R.flash-dtRaw/steps*1.5);
   /* toz güncelle */
@@ -11103,7 +11122,7 @@ function raceFrame(now,owner=R){
         const tgt=R.tgt[u.h]||0;
         rig=1+Math.max(-0.10,Math.min(0.10,(cur-tgt)*0.035))*(prog>0.6?1.6:1);
       }
-      u.x+=base*phase*(0.95+Math.random()*0.10)*dt*0.88*boost*surge*fatMult*(u.tSpd||1)*easeUp*rig;
+      u.x+=base*phase*(1+(Math.random()-.5)*nz)*dt*0.88*boost*surge*fatMult*(u.tSpd||1)*easeUp*rig; /* adım sayısı arttığı için gürültü genliği büyütülür: sonuçların dağılımı aynı kalır */
       if(R.demo&&R.duel){
         const pace=(R.trackTime+dt)*120/R.race.dist;
         u.x=pace*(u.lane===7?1:u.lane===5?1-1.2/R.race.dist-.009*Math.sin(Math.min(1,pace)*Math.PI*4):.963-.005*u.lane);
@@ -11184,7 +11203,7 @@ function raceFrame(now,owner=R){
     }
     /* foto finiş: son metrelerde burun buruna → yavaş çekim */
     if(!R.photo&&sorted[0].x>0.9&&sorted[0].x<1&&sorted[1]&&(sorted[0].x-sorted[1].x)<0.010){
-      R.photo=true;R.slow=0.35;
+      R.photo=true;R.slow=dil>1&&rate<4?1:0.35;
       if(!liveBooth)setComment("Son metrelerde mücadele sürüyor!");
     }
     /* ilk 5 bittiyse (ya da ilk bitişten 6 sn geçtiyse) kalanları sonuçlandır */
@@ -11911,7 +11930,7 @@ async function olLobby(lid){
 /* ============ 🌐 ONLINE LİG — OYUN MOTORU ============ */
 const OL_TJK_BAS=Date.parse("2026-12-24T00:00:00Z");
 const OL_V3_BAS=Date.parse("2026-12-24T00:00:00Z"),OL_V3_EPOCH=Date.parse("2026-12-24T06:00:00Z"); /* 24 Aralık 2026 ve sonrasında kurulan ligler */
-const SURUM="25.12.2026-3"; /* online ligde herkes aynı sürümde olmalı */
+const SURUM="25.12.2026-4"; /* online ligde herkes aynı sürümde olmalı */
 const olSeed=s=>hashStr(OL.lid+"|"+s);
 function olSetOwner(i,name){if(!OL)return;if(OL.ownBak[i]===undefined)OL.ownBak[i]=HORSES[i][5];HORSES[i][5]=name;}
 function olRestoreOwners(){if(!OL)return;Object.keys(OL.ownBak).forEach(i=>{if(HORSES[i])HORSES[i][5]=OL.ownBak[i];});OL.ownBak={};}
@@ -12780,7 +12799,7 @@ window.sonucAc=sonucAc;window.sonucKapat=sonucKapat;
 /* tekrar izlemeler görüntüyü geri açar; "Resmî sonuç"a dönünce sonuç ekranı yeniden gelir */
 ["reviewStretch","watchLine","playShow"].forEach(ad=>{const f=window[ad];if(typeof f==="function")window[ad]=function(){sonucKapat();return f.apply(this,arguments);};});
 if(typeof returnResult==="function"){const _rr=returnResult;window.returnResult=function(){const x=_rr.apply(this,arguments);try{sonucAc();}catch(e){}return x;};}
-if(typeof runRace==="function"){const _rn=runRace;window.runRace=function(){sonucKapat();return _rn.apply(this,arguments);};}
+if(typeof runRace==="function"){const _rn=runRace;window.runRace=function(){sonucKapat();try{const h=localStorage.getItem('atmKosuHiz'),e=document.getElementById('raceSpeed');if(e)e.value=['1','2','4','8'].includes(h)?h:'1';}catch(e){}return _rn.apply(this,arguments);};}
 /* sonuç ekranına dokununca geç: düğme ya da bağlantı dışında bir yere dokunmak "Devam Et"tir */
 document.getElementById("sonucKart").addEventListener("click",e=>{if(e.target.closest("button,a,select,input"))return;backFromRace();});
 /* koşu bittikten sonra görüntüye dokunmak, tur atmayı ve özeti beklemeden sonuca geçirir */

@@ -9265,8 +9265,10 @@ function turfPaint(c,w,h){let q=91;const r=()=>(q=q*16807%2147483647)/2147483647
  for(let k=0;k<10;k++){const v=k/9;c.strokeStyle='rgba('+(38+v*96|0)+','+(100+v*98|0)+','+(32+v*44|0)+',.78)';c.beginPath();
   for(let i=0;i<4600;i++){const x=r()*w,y=r()*h,L=5+r()*8,a=(r()-.5)*.9,dx=Math.sin(a)*L,dy=-Math.cos(a)*L;c.moveTo(x,y);c.lineTo(x+dx,y+dy);if(y<14){c.moveTo(x,y+h);c.lineTo(x+dx,y+h+dy)}if(x<8){c.moveTo(x+w,y);c.lineTo(x+w+dx,y+dy)}else if(x>w-8){c.moveTo(x-w,y);c.lineTo(x-w+dx,y+dy)}}
   c.stroke()}}
-const lawn=tex(1024,1024,turfPaint);lawn.wrapS=lawn.wrapT=T.RepeatWrapping;lawn.repeat.set(110,110);lawn.anisotropy=8;
-let grass=!sand?lawn.clone():tex(1024,1024,(c,w,h)=>{c.fillStyle=sand?'#c89963':'#74994a';c.fillRect(0,0,w,h);for(let i=0;i<38000;i++){c.fillStyle=rnd()<.52?(sand?'#71442758':'#163b1070'):'#efed993e';c.fillRect(rnd()*w,rnd()*h,1+rnd()*2,rnd()*7)}c.fillStyle='#193b151a';c.fillRect(0,0,512,1024);for(let j=0;j<28;j++){c.fillStyle='#304a1714';c.fillRect(0,rnd()*1024,1024,5)}})
+const fotoDoku=(ad,rx,ry)=>{const im=grade>0&&window.fotoAl&&window.fotoAl(ad);if(!im||!im.complete||!im.naturalWidth)return null;const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;t.needsUpdate=true;return t};
+const lawnFoto=fotoDoku('doku-cim',150,150),trackFoto=fotoDoku(sand?'doku-kum':'doku-cim',21,3.5);
+const lawn=lawnFoto||tex(1024,1024,turfPaint);lawn.wrapS=lawn.wrapT=T.RepeatWrapping;if(!lawnFoto)lawn.repeat.set(110,110);lawn.anisotropy=8;
+let grass=trackFoto||(!sand?lawn.clone():tex(1024,1024,(c,w,h)=>{c.fillStyle=sand?'#c89963':'#74994a';c.fillRect(0,0,w,h);for(let i=0;i<38000;i++){c.fillStyle=rnd()<.52?(sand?'#71442758':'#163b1070'):'#efed993e';c.fillRect(rnd()*w,rnd()*h,1+rnd()*2,rnd()*7)}c.fillStyle='#193b151a';c.fillRect(0,0,512,1024);for(let j=0;j<28;j++){c.fillStyle='#304a1714';c.fillRect(0,rnd()*1024,1024,5)}}));
 const C=R.course,{lap,pos,rad,sign}=C,D=R.race.dist,city=TRACKS[R.race.track].split(' (')[0];
 const center=(C.start+C.end)*sign/2;
 // Art direction per course: canopy, soil, stand width, skyline, planting, facade.
@@ -9306,14 +9308,14 @@ const world=group(scene),rail=group(scene),trees=group(scene);
 function local(p,u,y,v){return [p.x+p.dx*u+p.nx*v,y,p.z+p.dz*u+p.nz*v]}
 function orient(m,p){m.rotation.y=Math.atan2(p.nx,p.nz);return m}
 function signAt(p,w,y,v,str,bg,fg,h){let a=local(p,0,y,v);return print(scene,str,bg,fg,...a,w,h,Math.atan2(p.nx,p.nz))}
-grass.wrapS=grass.wrapT=T.RepeatWrapping;grass.repeat.set(sand?1:10,sand?1:2);grass.anisotropy=8;grass.needsUpdate=true;
-const turf=new T.MeshLambertMaterial({map:grass,side:T.DoubleSide});
+grass.wrapS=grass.wrapT=T.RepeatWrapping;if(!trackFoto)grass.repeat.set(sand?1:10,sand?1:2);grass.anisotropy=8;grass.needsUpdate=true;
+const turf=new T.MeshLambertMaterial({map:grass,side:T.DoubleSide});if(trackFoto&&!sand){turf.color.setScalar(1.22);if(amber)turf.color.setRGB(1.0,1.24,.9)} /* fotoğraf çim çizimden koyu: pist biraz açılır */
 if(!sand){
  turf.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  float turfL=dot(diffuseColor.rgb,vec3(.25,.65,.10));
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(turfL),.19)*vec3(.82,.78,.80);`)};
 }
-const ground=mesh(scene,new T.PlaneGeometry(650,650),new T.MeshLambertMaterial({map:lawn,color:new T.Color(soil).lerp(new T.Color(0xffffff),.62)}),center,-.08,-rad);ground.rotation.x=-pi/2;
+const ground=mesh(scene,new T.PlaneGeometry(650,650),new T.MeshLambertMaterial({map:lawn,color:new T.Color(soil).lerp(new T.Color(0xffffff),.62).multiplyScalar(lawnFoto?1.18:1).multiply(new T.Color(lawnFoto&&amber?0xd6ffd0:0xffffff))}),center,-.08,-rad);ground.rotation.x=-pi/2;
 function ribbon(from,to,ring,y){
  const pts=[],idx=[],uv=[],n=Math.ceil((to-from)/6);
  for(let i=0;i<=n;i++){
@@ -9451,12 +9453,21 @@ function tower(){
 }
 function stand(x,z,w,rot){
  const p=group(scene,x,0,z);p.rotation.y=rot;
- box(p,0x304455,0,3,-5,w,6,10);box(p,0x557b88,0,7.9,-9,w,4,2);
+ /* Seyirci fotoğrafı varsa tribün basamaklı oturma alanı olarak kurulur: önündeki 6 m'lik blok kalkar, basamakların altı dolar,
+    fotoğraf basamakların üstünde eğimli tek yüzeye gerilir (bir fotoğraf karosu 25 m = 50 kişi). */
+ const crowdFoto=fotoDoku('tribun-seyirci',w/25,1);
+ if(crowdFoto){
+  box(p,0x304455,0,3.45,-8.6,w,6.9,2.9);
+  mesh(p,new T.PlaneGeometry(w,8.4),new T.MeshLambertMaterial({map:crowdFoto,emissive:0x3a3a3a,emissiveMap:crowdFoto}),0,4.48,-3.09).rotation.x=-.985;
+ }else box(p,0x304455,0,3,-5,w,6,10);
+ box(p,0x557b88,0,7.9,-9,w,4,2);
  for(let i=0;i<11;i++){
   box(p,i%2?0x818786:0xadb5b2,0,1.25+i*.49,-i*.74,w,.7,1.1);
+  if(crowdFoto)box(p,0x2c3e4d,0,(.9+i*.49)/2,-i*.74,w,.9+i*.49,1.1);
   box(p,[0x1f5673,0x7a2530,0x245c3d,0x30527a][C.id%4],0,1.8+i*.49,-i*.74-.33,w,.42,.07);
   const row=group(p);crowdRows.push(row);
   for(let k=-w/2+1;k<w/2;k+=[1.62,1.02,.76,.61][grade]){
+   if(crowdFoto)break;
    if(Math.abs(k%11)<1||rnd()<(feast?.015:.28))continue;
    const y=1.86+i*.49+rnd()*.18;
    shape(pTorso,row,[0xe2c69d,0x29446b,0xeee9dd,0xb73538,0x2a393a,0xe8b445,0x548293][Math.floor(rnd()*7)],k,y-.3,-i*.74,.25,.6,.175).rotation.y=(pr()-.5)*.6;
@@ -10437,10 +10448,10 @@ function plantTrees(P){
  set.forEach((a,j)=>{const L=lists[j];plant(a,L.near,L.far,garden);plant(a,L.nearIn,L.farIn,inner)});
  trees.visible=false}
 /* fotoğraf arka plan: gökyüzü, ağaç hattı, uzak tribün ve şehir. Kutu binalar ve dağ çizgisi gizlenir. */
-function hangPano(img){
+function hangPano(img,lit){
  if(look.pano||!img||!img.naturalWidth)return;
  const pt=new T.Texture(img);pt.colorSpace=T.SRGBColorSpace;pt.anisotropy=8;pt.needsUpdate=true;
- const dome=new T.Mesh(new T.SphereGeometry(340,56,20,0,pi*2,0,pi*.6),new T.MeshBasicMaterial({map:pt,side:T.BackSide,depthWrite:false,fog:false,toneMapped:false,color:night?0x222c44:amber?0xf0b68c:rainy?0xa7b0ba:weather===1?0xdde2e7:0xffffff}));
+ const dome=new T.Mesh(new T.SphereGeometry(340,56,20,0,pi*2,0,pi*.6),new T.MeshBasicMaterial({map:pt,side:T.BackSide,depthWrite:false,fog:false,toneMapped:false,color:lit&&(night||amber)?(night?0xd6dcec:0xffffff):night?0x222c44:amber?0xf0b68c:rainy?0xa7b0ba:weather===1?0xdde2e7:0xffffff}));
  dome.frustumCulled=false;sky.add(dome);sky.material.visible=false;
  /* sis rengi fotoğraftaki ufuk tonuna çekilir: yağmurda açık renkli sis uzaktaki ağaçları fotoğrafın önünde soluk gösteriyordu */
  const fogTone=night?0x0e1a2e:amber?0xdfae8c:rainy?0x7f8b8f:0xd4e0ea;scene.fog.color.setHex(fogTone);scene.background=new T.Color(fogTone);if(!night)scene.fog.density=rainy?.009:amber?.0064:.0057;
@@ -10453,7 +10464,7 @@ function hangPano(img){
  try{const ec=document.createElement('canvas');ec.width=512;ec.height=256;const eg=ec.getContext('2d');
   eg.fillStyle=sand?'#8d6f4c':'#35692f';eg.fillRect(0,0,512,256);eg.drawImage(img,0,0,512,154);
   const lg=eg.createLinearGradient(0,140,0,176);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(1,sand?'#8d6f4c':'#35692f');eg.fillStyle=lg;eg.fillRect(0,140,512,36);
-  eg.fillStyle=night?'rgba(6,12,28,.86)':amber?'rgba(255,150,70,.26)':rainy?'rgba(120,130,140,.42)':'rgba(0,0,0,0)';eg.fillRect(0,0,512,256);
+  eg.fillStyle=lit&&(night||amber)?(night?'rgba(6,12,28,.35)':'rgba(0,0,0,0)'):night?'rgba(6,12,28,.86)':amber?'rgba(255,150,70,.26)':rainy?'rgba(120,130,140,.42)':'rgba(0,0,0,0)';eg.fillRect(0,0,512,256);
   const et=new T.CanvasTexture(ec);et.mapping=T.EquirectangularReflectionMapping;et.colorSpace=T.SRGBColorSpace;
   const pm=new T.PMREMGenerator(renderer);look.envMap=pm.fromEquirectangular(et).texture;pm.dispose();et.dispose();
   scene.environment=look.envMap;look.env=true}catch(e){console.warn('çevre haritası',e)}
@@ -10462,7 +10473,7 @@ shadeFlags();
 {const mine=R,ok=()=>R===mine&&R.T&&R.T.scene===scene;
  if(grade>0){
   if(window.agacPaket)plantTrees(window.agacPaket);else{const el=$('agacFile');if(el)el.addEventListener('load',()=>{if(ok()){plantTrees(window.agacPaket);shadeFlags()}},{once:true})}
-  const im=window.panoGunduz;if(im){if(im.complete&&im.naturalWidth)hangPano(im);else im.addEventListener('load',()=>{if(ok())hangPano(im)},{once:true})}}}
+  const im=window.fotoAl&&window.fotoAl(night?'pano2-gece':amber?'pano2-aksam':'pano2-gunduz');if(im){if(im.complete&&im.naturalWidth)hangPano(im,true);else im.addEventListener('load',()=>{if(ok())hangPano(im,true)},{once:true})}}}
 R.T={scene,renderer,render,fit,pro:!!stock,look};
 if(!stock){
  const owner=R,current=R.T;
@@ -11930,7 +11941,7 @@ async function olLobby(lid){
 /* ============ 🌐 ONLINE LİG — OYUN MOTORU ============ */
 const OL_TJK_BAS=Date.parse("2026-12-24T00:00:00Z");
 const OL_V3_BAS=Date.parse("2026-12-24T00:00:00Z"),OL_V3_EPOCH=Date.parse("2026-12-24T06:00:00Z"); /* 24 Aralık 2026 ve sonrasında kurulan ligler */
-const SURUM="25.12.2026-4"; /* online ligde herkes aynı sürümde olmalı */
+const SURUM="25.12.2026-5"; /* online ligde herkes aynı sürümde olmalı */
 const olSeed=s=>hashStr(OL.lid+"|"+s);
 function olSetOwner(i,name){if(!OL)return;if(OL.ownBak[i]===undefined)OL.ownBak[i]=HORSES[i][5];HORSES[i][5]=name;}
 function olRestoreOwners(){if(!OL)return;Object.keys(OL.ownBak).forEach(i=>{if(HORSES[i])HORSES[i][5]=OL.ownBak[i];});OL.ownBak={};}
@@ -12863,8 +12874,10 @@ function parcaliYukle(id,ad,n){const e=document.getElementById(id);if(!e||e.getA
       const u=URL.createObjectURL(new Blob(a,{type:"text/javascript"}));delete P[ad];e.addEventListener("load",()=>URL.revokeObjectURL(u),{once:true});e.async=true;e.src=u;};
     s.onerror=()=>{s.remove();e.dataset.yuk="";window.__yd=0;};
     document.head.appendChild(s);}}
+/* 3D sahnenin fotoğraf kaplamaları (foto/ klasörü). Dosyadan açılışta (file:) tarayıcı dokuya izin vermez: çizim dokular kullanılır. */
+window.fotoAl=function(ad){const F=window.__foto||(window.__foto={});if(F[ad])return F[ad];if(location.protocol==="file:")return null;const im=new Image();im.decoding="async";im.src="foto/"+ad+".jpg";return F[ad]=im;};
 function yarisDosyalari(){if(window.__yd)return;window.__yd=1;
-  if(!window.panoGunduz&&location.protocol!=="file:"){const im=new Image();im.decoding="async";im.src="foto/pano-gunduz.jpg";window.panoGunduz=im;}
+  ["pano2-gunduz","doku-cim","doku-kum","tribun-seyirci"].forEach(fotoAl); /* gün batımı ve gece panoraması o ışık seçilince iner */
   parcaliYukle("raceStockFile","at-sleipner-v4",4);parcaliYukle("spikerFile","spiker-v5",3);
   [["trackAudio","./hipodrom-ses-v1.js"],["agacFile","./agac-v1.js"]].forEach(d=>{const e=document.getElementById(d[0]);if(e&&!e.getAttribute("src")){e.async=true;e.src=d[1];}});}
 if(typeof show==="function"){const _sh=show;window.show=function(id){const r=_sh.apply(this,arguments);document.body.classList.toggle("inGame",id==="scrGame"||id==="scrRace");if(id==="scrGame"){hero();setTimeout(yarisDosyalari,1500);}else if(id==="scrRace")yarisDosyalari();else if(id==="scrSaves")fotoMenu();try{olHaberCiz();}catch(e){}try{mobMenu(false);}catch(e){}return r;};}

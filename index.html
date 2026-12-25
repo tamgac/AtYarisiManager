@@ -484,7 +484,7 @@ body.ikiDugme #btnBack{right:calc(50% + 5px)}
 <div style="display:flex;align-items:center;gap:12px;background:#10323c;border-radius:8px;padding:10px;margin:8px 0;color:#ffda77"><label for="gorunum7" style="font:bold 12px Arial">GÖRÜNÜM</label><select id="gorunum7" style="flex:1;min-width:0;font-size:14px"><option value="ufuk7">V7 · İstanbul silüeti</option><option value="tribun7">V7 · Karşı tribün</option><option value="v6">V6 · Önceki görünüm</option></select></div><div style="font:13px/1.38 Arial;color:#bcd2da">Panoramaları Veliefendi’de gündüz karşılaştır. Yeni dokular için Orta veya üstü grafik seç.</div><div style="display:flex;align-items:center;gap:12px;background:#10323c;border-radius:8px;padding:10px;margin:8px 0;color:#ffda77"><label for="model8" style="font:bold 12px Arial">JOKEY</label><select id="model8" style="flex:1;min-width:0;font-size:14px"><option value="mint">V8 · Mint</option><option value="v7">V7 · Klasik</option></select></div><div class="stat" id="stat"></div><p id="explain"></p>
 <p style="margin:9px 0 16px">Ölçek ve virajlar yaklaşık oyun değerleridir. Metreler finişe kalan mesafedir. Deneme mesafeleri resmî yarış programıyla sınırlı değildir. <a id="source" target="_blank" rel="noopener noreferrer">TJK pist krokisi ↗</a></p></details>
 <section style="border:1px solid #375467;border-radius:10px;padding:12px;margin:10px 0;background:#102a39">
-<label for="voicePick" style="font:bold 12px Arial;color:#ffda77;display:block;margin-bottom:7px">TAMGAÇ TV &nbsp; / &nbsp; SPİKER V6</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><input id="q6" type="search" placeholder="At veya jokey ara" aria-label="İsim ara" style="min-width:125px;flex:2;padding:9px"><select id="tone6" aria-label="Anons tipi" style="flex:1;min-width:115px"><option>Tempo</option><option>Atak</option><option>Finiş</option><option>Jokey</option></select></div>
+<label for="voicePick" style="font:bold 12px Arial;color:#ffda77;display:block;margin-bottom:7px">TAMGAÇ TV &nbsp; / &nbsp; SPİKER V6.1</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><input id="q6" type="search" placeholder="At veya jokey ara" aria-label="İsim ara" style="min-width:125px;flex:2;padding:9px"><select id="tone6" aria-label="Anons tipi" style="flex:1;min-width:115px"><option>Tempo</option><option>Atak</option><option>Finiş</option><option>Jokey</option></select></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="voicePick" style="flex:1;min-width:145px"></select><select id="voiceHorse" aria-label="Ses örneği" style="flex:1;min-width:142px;max-width:100%"><option value="">Giz ve Aladağlar</option></select>
 <button type="button" style="background:#195c59;color:white" onclick="broadcast.preview()">▶ Sesi dinle</button></div>
 <p id="voiceHint" aria-live="polite" style="margin-top:7px"></p></section>
@@ -9056,9 +9056,11 @@ const broadcast=(()=>{
     r.callStage=1;r.callAt=now;r.called=lead.h;r.voiceUsed=new Set();
     r.rankStamp=now;r.voiceRanks=sorted.map(u=>u.h);r.prevGap=gap;r.prevLeader=lead.h;
     r.candidate=lead.h;r.since=now;r.mover=null;r.deltaGap=0;
+    r.history81=new Map();r.runnerUp81=second?.h;r.confirmed81=second?.h;r.since81=now;r.rotation81=0;
     call('Start verildi ve koşu başladı!',1.08,true,banks6.has(extra6.start6[1])?'start6':0);return
   }
   if(r.order.length||!second||!enabled||document.hidden)return;
+  if(second.h!==r.runnerUp81){r.runnerUp81=second.h;r.since81=now}
   if(lead.h!==r.candidate){r.candidate=lead.h;r.since=now}
   if(now-r.rankStamp>=830*Math.min(slowK,5)){
     const old=r.voiceRanks;
@@ -9070,7 +9072,9 @@ const broadcast=(()=>{
   const eta=left/(Math.max(.05,fast)*Math.max(.1,r.slow||1)*125);
   if(busy()||now-r.callAt<(left<=205?860:left<=450?1420:Math.min(4900,1450*slowK)))return;
   const used=r.voiceUsed,home=r.course.home, l=name(lead),s=name(second);
-  if(slowK>2&&now-r.callAt>9000&&left>650)for(const k of ['gap','pair','second','leader'])used.delete(k); /* gerçek sürede koşu uzun: sıralama anonsları aralıklarla yinelenir */
+  const recent81=(key,ms)=>now-(r.history81.get(key)??-Infinity)<ms;
+  const samePair81=lead.h+':'+second.h;
+  const newSecond81=second.h!==r.confirmed81&&now-r.since81>=750&&lead.h===r.called;
   const stable=now-r.since>260,change=lead.h!==r.called&&stable;
   const duo=(l==='Giz'&&s==='Aladağlar')||(l==='Aladağlar'&&s==='Giz');
   const trio=sorted.length>2&&(lead.x-sorted[2].x)*dist<4;
@@ -9113,6 +9117,8 @@ const broadcast=(()=>{
     action(lead,2);
     if(l==='Giz'&&lead.lane===5){clip=3;detail=lines[3]}
     if(l==='Aladağlar'){clip=5;detail=lines[5]}
+  }else if(newSecond81&&left>280&&fast<.65&&!r.duel&&!recent81('up'+second.h,18000)){
+    key='up'+second.h;action(second,11)
   }else if(r.mover&&!used.has('attack')&&sorted.indexOf(r.mover)>0&&sorted.indexOf(r.mover)<4){
     const m=r.mover;key='attack';
     action(m,7,m.path>lead.path+1?19:m.path<lead.path-1?16:null);
@@ -9133,11 +9139,15 @@ const broadcast=(()=>{
    if(idx>=0){clip.push('j'+idx);detail+=' Jokeyi '+j+'.'}
   }else if(stable&&now-r.callAt>2300){
     const g=[.5,1,2,3].findIndex(n=>Math.abs(n-lengths)<.19);
-    if(g>=0&&!used.has('gap')){key='gap';phrase([51,48,49,50][g])}
-    else if(pair&&!used.has('pair')&&left>450){key='pair';pairCall(0,4)}
-    else if(!used.has('second')){key='second';action(second,4)}
+    if(g>=0&&!recent81('gap',22000)&&!recent81('gap'+g,45000)){key='gap';r.history81.set('gap'+g,now);phrase([51,48,49,50][g])}
     else if(!used.has('mid')&&lead.x>.49&&lead.x<.52){key='mid';phrase(53)}
-    else if(!used.has('leader')){key='leader';action(lead,0,fav===0?20:null)}
+    else if(!r.duel&&left>430&&!recent81('order',slowK>2?11200:5400)){
+     const ix=r.rotation81++%3;
+     if(ix===0){key='leader';action(lead,15)}
+     else if(ix===1){key='second';action(second,4)}
+     else if(pair&&!recent81(samePair81,38000)){key='pair';pairCall(0,4)}
+     else{key='leader';action(lead,0,fav===0?20:null)}
+    }
     else return
   }else return;
   if(r.tv.feature&&r.duel&&duo&&left>205){
@@ -9148,6 +9158,12 @@ const broadcast=(()=>{
   if(key)used.add(key);
   if(key==='opening'&&pair){used.add('pair');used.add('second')}
   if(r.last6===detail&&now-r.last6At<16000)return;
+  if(['leader','second','pair','gap'].includes(key)&&recent81(detail,36000))return;
+  r.history81.set(detail,now);r.history81.set(key,now);
+  if(!key||['opening','leader','second','pair','third','home'].includes(key)||key.startsWith('up')){
+    r.history81.set('order',now);r.confirmed81=second.h;
+    if(pair&&(key==='opening'||key==='pair'))r.history81.set(samePair81,now)
+  }
   r.last6=detail;r.last6At=now;
   r.callAt=now;if(!key||key==='opening'||key==='home')r.called=lead.h;
   call(detail,left<=205?1.21:left<=Math.max(home,410)||change||key==="attack"?1.16:1.10,false,clip)
@@ -12087,7 +12103,7 @@ async function olLobby(lid){
 /* ============ 🌐 ONLINE LİG — OYUN MOTORU ============ */
 const OL_TJK_BAS=Date.parse("2026-12-24T00:00:00Z");
 const OL_V3_BAS=Date.parse("2026-12-24T00:00:00Z"),OL_V3_EPOCH=Date.parse("2026-12-24T06:00:00Z"); /* 24 Aralık 2026 ve sonrasında kurulan ligler */
-const SURUM="25.12.2026-7"; /* online ligde herkes aynı sürümde olmalı */
+const SURUM="25.12.2026-8"; /* online ligde herkes aynı sürümde olmalı */
 const olSeed=s=>hashStr(OL.lid+"|"+s);
 function olSetOwner(i,name){if(!OL)return;if(OL.ownBak[i]===undefined)OL.ownBak[i]=HORSES[i][5];HORSES[i][5]=name;}
 function olRestoreOwners(){if(!OL)return;Object.keys(OL.ownBak).forEach(i=>{if(HORSES[i])HORSES[i][5]=OL.ownBak[i];});OL.ownBak={};}

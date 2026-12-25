@@ -9208,6 +9208,7 @@ scene.add(hemi);scene.fog=new T.FogExp2(night?0x0b172c:amber?0xe5aa80:0xffeed6,n
 /* YENİ GÖRÜNÜM: film tipi renk eşlemesi her kalitede; gerçek gölge haritası "Yüksek" ve üstünde (telefonda varsayılan "Orta" olduğu için kapalı gelir) */
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;
 const realShade=grade>=2&&renderer.capabilities.maxTextureSize>=4096,sunDir=sun.position.clone().normalize();
+const look={shade:realShade,trees:0,far:0,pano:false,env:false};
 renderer.shadowMap.enabled=realShade;
 if(realShade){renderer.shadowMap.type=T.PCFSoftShadowMap;sun.castShadow=true;sun.shadow.mapSize.set(grade>2?4096:2048,grade>2?4096:2048);
  const sc=sun.shadow.camera;sc.left=-44;sc.right=44;sc.top=44;sc.bottom=-44;sc.near=1;sc.far=320;sc.updateProjectionMatrix();
@@ -9640,12 +9641,17 @@ function saddled(id,z,coat,silk,accent,clothColors,personal){
  let sheenMat;const shadows=[],meshes=[];model.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o)});
  for(const o of meshes){
    const m=o.material;
-   if(m.name==='Number'){o.visible=false;continue}
+   if(m.name==='Number'){o.frustumCulled=false;
+     const nt=tex(256,256,(c,w,h)=>{c.fillStyle=clothColors[0];c.fillRect(0,0,w,h);c.strokeStyle=clothColors[1];c.globalAlpha=.5;c.lineWidth=5;c.strokeRect(8,8,w-16,h-16);c.globalAlpha=1;
+      c.fillStyle=clothColors[1];c.font='italic 900 '+(String(id).length>1?184:226)+'px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(id,w/2-5,h/2+14,w-30)});
+     nt.flipY=false;nt.needsUpdate=true;
+     o.material=new T.MeshStandardMaterial({map:nt,roughness:.86,metalness:0,envMapIntensity:.3,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6});continue}
    o.frustumCulled=false;
+   if(m.isMeshStandardMaterial)m.envMapIntensity=({Hair:.32,Hoof:.5,Sole:.2,Lash:.1,Eye_Brown:1.3,Leather_Black:.7,Steel:1.4,Shoe:1.2,Wool:.25,Cloth_White:.35}[m.name])??.5;
    if(m.name==='Coat'||m.name==='Cloth_Blue'){
      o.material=m.clone();
      if(m.name==='Coat'){
-       sheenMat=o.material;
+       sheenMat=o.material;sheenMat.envMapIntensity=night?.5:.95;
        const col=o.material.color.setHex(tint);
        col.multiplyScalar(personal?1.85:1.25);
        if(coat===0xb6aea5){col.setRGB(2.3,3.2,3.9);o.material.emissive.setHex(0x736f69)}
@@ -9661,12 +9667,7 @@ function saddled(id,z,coat,silk,accent,clothColors,personal){
  const action=name=>mixer.clipAction(T.AnimationClip.findByName(stock.clips,name)).play();
  const idle=action('Idle'),run=action('Gallop');
  const phase=rnd();
- const num=tex(256,160,c=>{
-  c.fillStyle=clothColors[0];c.fillRect(0,0,256,160);
-  c.fillStyle=clothColors[1];c.font='italic 900 136px Arial';c.textAlign='center';c.fillText(id,128,128);
- });
  for(let s of [-1,1]){
-   mesh(body,new T.PlaneGeometry(.42,.30),new T.MeshBasicMaterial({map:num,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6}),-.21,1.465,.337*s).rotation.y=s===1?0:pi;
    jockeyLeg(body,s);jockeyArm(rider,arms,s,silk,accent);
  }
  const gaze=jockeyCore(body,rider,silk,accent,id,personal);
@@ -9703,7 +9704,7 @@ function saddled(id,z,coat,silk,accent,clothColors,personal){
    const cycle=(distance+lateStride*(.018+.048*phase)+distance*.145*shorter*shorter)/(6.29+phase*.49)+phase;
    if(sheenMat&&grade>0){
     const wet=rainy?.95:.16+wear*.68;
-    sheenMat.roughness=.76-wet*.43;sheenMat.shininess=15+wet*29;
+    sheenMat.roughness=look.env?.47-wet*.2:.76-wet*.43;sheenMat.shininess=15+wet*29;
     if(sheenMat.specular)sheenMat.specular.setScalar(.055+.19*wet)
    }
    idle.time=(phase*2+t)%idle.getClip().duration;
@@ -10155,7 +10156,6 @@ function render(dt){
 }
 $('tvMark').innerHTML=stock?'VELİEFENDİ <b>3D PRO</b>':'VELİEFENDİ <b>3D</b>';
 /* ===== YENİ GÖRÜNÜM GEÇİŞİ ===== */
-const look={shade:realShade,trees:0,far:0,pano:false};
 const hillMesh=scene.children.find(o=>o.isMesh&&o.material.isMeshBasicMaterial&&!o.material.map&&o.geometry.type==='BufferGeometry');
 function shadeFlags(){
  if(!realShade)return;
@@ -10207,6 +10207,14 @@ function hangPano(img){
  const away=(x,z)=>{let d=1e9;for(let i=0;i<line.length;i+=2){const a=x-line[i],b=z-line[i+1],e=a*a+b*b;if(e<d)d=e}return Math.sqrt(d)};
  const m4=new T.Matrix4,w4=new T.Matrix4,p3=V(),zero=new T.Matrix4().makeScale(0,0,0);world.updateMatrixWorld(true);
  world.traverse(o=>{if(!o.isInstancedMesh)return;let hit=false;for(let k=0;k<o.count;k++){o.getMatrixAt(k,m4);w4.multiplyMatrices(o.matrixWorld,m4);p3.setFromMatrixPosition(w4);if(away(p3.x,p3.z)>60){o.setMatrixAt(k,zero);hit=true}}if(hit)o.instanceMatrix.needsUpdate=true});
+ /* atların tüyü çevreyi yansıtsın: fotoğraftan küçük bir çevre haritası (alt yarı zemin rengi) */
+ try{const ec=document.createElement('canvas');ec.width=512;ec.height=256;const eg=ec.getContext('2d');
+  eg.fillStyle=sand?'#8d6f4c':'#35692f';eg.fillRect(0,0,512,256);eg.drawImage(img,0,0,512,154);
+  const lg=eg.createLinearGradient(0,140,0,176);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(1,sand?'#8d6f4c':'#35692f');eg.fillStyle=lg;eg.fillRect(0,140,512,36);
+  eg.fillStyle=night?'rgba(6,12,28,.86)':amber?'rgba(255,150,70,.26)':rainy?'rgba(120,130,140,.42)':'rgba(0,0,0,0)';eg.fillRect(0,0,512,256);
+  const et=new T.CanvasTexture(ec);et.mapping=T.EquirectangularReflectionMapping;et.colorSpace=T.SRGBColorSpace;
+  const pm=new T.PMREMGenerator(renderer);look.envMap=pm.fromEquirectangular(et).texture;pm.dispose();et.dispose();
+  scene.environment=look.envMap;look.env=true}catch(e){console.warn('çevre haritası',e)}
  look.pano=true}
 shadeFlags();
 {const mine=R,ok=()=>R===mine&&R.T&&R.T.scene===scene;
@@ -10225,7 +10233,7 @@ if(!stock){
 function update3D(dt){try{R.T.render(dt)}catch(err){failView(err)}}
 function teardown3D(){
   if(R&&R.T){
-    try{R.T.renderer.dispose();R.T.scene.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.map)m.map.dispose();m.dispose();});}});}catch(e){}
+    try{if(R.T.look&&R.T.look.envMap)R.T.look.envMap.dispose();R.T.renderer.dispose();R.T.scene.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.map)m.map.dispose();m.dispose();});}});}catch(e){}
     R.T=null;
   }
   document.getElementById("track3d").style.display="none";
@@ -11677,7 +11685,7 @@ async function olLobby(lid){
 /* ============ 🌐 ONLINE LİG — OYUN MOTORU ============ */
 const OL_TJK_BAS=Date.parse("2026-12-24T00:00:00Z");
 const OL_V3_BAS=Date.parse("2026-12-24T00:00:00Z"),OL_V3_EPOCH=Date.parse("2026-12-24T06:00:00Z"); /* 24 Aralık 2026 ve sonrasında kurulan ligler */
-const SURUM="25.12.2026-1"; /* online ligde herkes aynı sürümde olmalı */
+const SURUM="25.12.2026-2"; /* online ligde herkes aynı sürümde olmalı */
 const olSeed=s=>hashStr(OL.lid+"|"+s);
 function olSetOwner(i,name){if(!OL)return;if(OL.ownBak[i]===undefined)OL.ownBak[i]=HORSES[i][5];HORSES[i][5]=name;}
 function olRestoreOwners(){if(!OL)return;Object.keys(OL.ownBak).forEach(i=>{if(HORSES[i])HORSES[i][5]=OL.ownBak[i];});OL.ownBak={};}

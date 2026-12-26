@@ -12,6 +12,7 @@ self.addEventListener("fetch",e=>{
   if(r.method!=="GET")return;
   const u=new URL(r.url);
   if(u.origin!==self.location.origin)return;
+  if(r.headers.has("range"))return; /* spiker adları büyük dosyadan parça parça istenir; araya girilirse dosyanın tamamı iner */
   const anahtar=u.origin+u.pathname; /* ?v=9 gibi ekler aynı dosyadır */
   e.respondWith((async()=>{
     const c=await caches.open(AD);

@@ -9,6 +9,7 @@ Aşağıdaki parçalar başkalarının eseridir ve kendi lisanslarıyla kullanı
 | Dörtnal hareketi | vinish.dev, "Race Horse" | CC BY 4.0 | Uyarlandı: zamanlama, eklem açıları ve yumuşatma değiştirildi. |
 | Jokey gövdesi | Mint | CC0 1.0 | Giysi, kask ve yüz yeniden yapıldı. |
 | At sahibi, antrenör, seyirci gövdeleri | MakeHuman topluluğu | CC0 1.0 | |
+| Oyuncunun karakteri, veteriner ve nalbant: gövde, yüz, saç, giysi, ayakkabı, gözlük | MakeHuman ekibi ve topluluğu (toigo, culturalibre, mindfront, namuhekam, spamrakuen) | CC0 1.0 | Yalnız dosyasında CC0 yazan parçalar kullanıldı. Renkler, kumaşlar, sakal, kasket, kep, dürbün, atkı, mendil, nalbant önlüğü bu projede yapıldı. |
 | Çim, kum, ağaç yüzeyleri | Poly Haven, ambientCG | CC0 1.0 | |
 | Gökyüzü fotoğrafları | Poly Haven | CC0 1.0 | |
 | Havadan Veliefendi fotoğrafı | brewbooks (Flickr / Wikimedia Commons) | CC BY-SA 2.0 | Kırpıldı, renkleri düzenlendi. |

@@ -1,6 +1,6 @@
 # Lisanslar / Third-party notices
 
-Oyunun kodu, arayüzü, koşu motoru, hipodrom modelleri, dağ ve şehir ufukları, logo ve metinler bu projeye aittir.
+Oyunun kodu, arayüzü, koşu motoru, hipodrom modelleri, nakliye kamyonları, start makinesi, nalbant araçları, dağ ve şehir ufukları, logo ve metinler bu projeye aittir.
 Aşağıdaki parçalar başkalarının eseridir ve kendi lisanslarıyla kullanılır. Bu depodan ayrı ayrı alınıp yeniden dağıtılacaksa her parçanın kendi lisansı geçerlidir.
 
 | Parça | Kaynak | Lisans | Not |
@@ -16,6 +16,10 @@ Aşağıdaki parçalar başkalarının eseridir ve kendi lisanslarıyla kullanı
 | 3 boyut motoru | three.js r160 | MIT | |
 | Ses kayıtları | Kenney, rubberduck; OpenGameArt: StarNinjas, eXpl0it3r, Thimras, Ylmir, Wolfgang_, mikeask, Technopeasant | CC0 1.0 | Karıştırıldı, düzenlendi. |
 | Bitiş anonsu ve tribün bağırışları | Supertonic 3 ile üretildi (Supertone) | Model: BigScience Open RAIL-M | Üretilen ses üzerinde hak iddia edilmez; yapay olduğu açıkça yazılmalıdır ("Emeği geçenler" sayfasında yazıyor). Model oyunun içinde yoktur. |
-| Yazı tipleri | Barlow, Barlow Condensed, Nunito | SIL Open Font License 1.1 | Gerekli harflerle küçültülerek gömüldü. |
+| Ahır ve nalbant: ahşap, taş, saman yüzeyleri, kova, tekne, sandık ve öbür ahır eşyası | Poly Haven, ambientCG | CC0 1.0 | Oyun için sadeleştirildi, küçültüldü. |
+| Kupa odası ve tartı odası: ahşap ve parke yüzeyleri, at heykelleri, mobilya | Poly Haven | CC0 1.0 | Odalar bu projede Blender'da kuruldu, oyuna hazır görüntü olarak girdi. Kupalar, eyerler, tartı, asılı formalar bu projeye aittir. |
+| Ahır kapısından görünen çayır | Poly Haven, "Evening Meadow" | CC0 1.0 | Panoramadan bir kesit. |
+| Haralar sayfasındaki Türkiye haritası | Natural Earth | Kamu malı | Sadeleştirildi, yeniden çizildi. |
+| Yazı tipleri | Barlow, Barlow Condensed, Nunito, Playfair Display, PT Serif | SIL Open Font License 1.1 | Gerekli harflerle küçültülerek kullanıldı. Playfair Display ve PT Serif oyunda "ATM Gazete" adıyla durur. Lisansın tamamı: `YAZI-TIPI-LISANSI.txt`. |
 
 **Model files note (English):** the horse model embedded in this repository is licensed under the Sleipner Free Library Licence v1.0. It is included only as part of the game. It may not be extracted, redistributed or resold as a stand-alone 3D asset, and may not be used to train machine-learning models.

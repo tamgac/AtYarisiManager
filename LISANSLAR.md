@@ -21,5 +21,6 @@ Aşağıdaki parçalar başkalarının eseridir ve kendi lisanslarıyla kullanı
 | Ahır kapısından görünen çayır | Poly Haven, "Evening Meadow" | CC0 1.0 | Panoramadan bir kesit. |
 | Haralar sayfasındaki Türkiye haritası | Natural Earth | Kamu malı | Sadeleştirildi, yeniden çizildi. |
 | Yazı tipleri | Barlow, Barlow Condensed, Nunito, Playfair Display, PT Serif | SIL Open Font License 1.1 | Gerekli harflerle küçültülerek kullanıldı. Playfair Display ve PT Serif oyunda "ATM Gazete" adıyla durur. Lisansın tamamı: `YAZI-TIPI-LISANSI.txt`. |
+| Spiker sesi (`spk/`) | ElevenLabs ile üretildi | Ücretli plan, ticari kullanım hakkı | Yapay sestir. Kayıtlar yalnız bu oyunda kullanılır. |
 
 **Model files note (English):** the horse model embedded in this repository is licensed under the Sleipner Free Library Licence v1.0. It is included only as part of the game. It may not be extracted, redistributed or resold as a stand-alone 3D asset, and may not be used to train machine-learning models.
